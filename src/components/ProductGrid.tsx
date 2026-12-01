@@ -2,8 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { useStore } from '../store/useStore';
 import { ProductCard } from './ProductCard';
 import { HoodieSize, Product, StoreSection } from '../types';
-import { isComingSoon } from '../utils/product';
-import { Sparkles, Layers, Search, PlusCircle, ArrowDown, ChevronDown } from 'lucide-react';
+import { isComingSoon, getSectionVisibleProducts, canExpandSection } from '../utils/product';
+import { Sparkles, Layers, Search, PlusCircle, ChevronDown } from 'lucide-react';
 import { INITIAL_SECTIONS } from '../data/initialData';
 
 export const ProductGrid: React.FC = () => {
@@ -96,9 +96,9 @@ export const ProductGrid: React.FC = () => {
   };
 
   return (
-    <div id="hoodies-catalog-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div id="hoodies-catalog-section" className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-12">
       {/* Sections Quick Filter / Jump Bar */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-10 pb-6 border-b border-stone-800/60">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4 mb-7 sm:mb-10 pb-4 sm:pb-6 border-b border-stone-800/60">
         <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 max-w-full">
           <span className="text-xs font-bold text-stone-400 shrink-0 ml-1 flex items-center gap-1.5">
             <Layers className="w-3.5 h-3.5 text-amber-500" />
@@ -164,9 +164,11 @@ export const ProductGrid: React.FC = () => {
         </div>
       ) : (
         /* Render Each Section in Order */
-        <div className="space-y-16 sm:space-y-20">
+        <div className="space-y-10 sm:space-y-16">
           {activeSections.map((section, index) => {
             const sectionProducts = sectionProductsMap.get(section.id) || [];
+            const isExpanded = Boolean(expandedSections[section.id]);
+            const canExpand = canExpandSection(sectionProducts);
 
             return (
               <section
@@ -174,35 +176,51 @@ export const ProductGrid: React.FC = () => {
                 id={`store-section-${section.id}`}
                 className="scroll-mt-24 transition-all"
               >
-                {/* Section Header */}
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
-                  <div>
-                    <h2 className="text-2xl sm:text-3xl font-black text-stone-100 tracking-tight flex items-center gap-3">
-                      <span>{section.name}</span>
-                    </h2>
+                {/* Section Header: Name + Smaller Description on Start, Show-All Toggle on End (Top) */}
+                <div className="flex items-start justify-between gap-2 sm:gap-4 mb-4 sm:mb-7">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-lg sm:text-3xl font-black text-stone-100 tracking-tight">
+                        {section.name}
+                      </h2>
+                      {section.badge && (
+                        <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[10px] sm:text-xs font-bold">
+                          {section.badge}
+                        </span>
+                      )}
+                    </div>
 
                     {section.subtitle && (
-                      <p className="text-xs sm:text-sm text-stone-400 mt-2 max-w-2xl leading-relaxed">
+                      <p className="text-[11px] sm:text-xs font-normal text-stone-400 mt-1 max-w-2xl leading-relaxed">
                         {section.subtitle}
                       </p>
                     )}
                   </div>
 
-                  {sectionProducts.length > 0 && (
+                  {canExpand && (
                     <button
+                      id={`toggle-section-${section.id}-btn`}
                       type="button"
-                      onClick={() => scrollToSection(section.id)}
-                      className="hidden sm:flex items-center gap-1.5 text-xs font-bold text-stone-400 hover:text-amber-400 transition-colors"
+                      onClick={() => toggleSection(section.id)}
+                      className="shrink-0 inline-flex items-center gap-1 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-stone-900 border border-stone-700/80 hover:border-amber-500/60 text-stone-200 hover:text-amber-400 active:scale-95 transition-all text-[11px] sm:text-xs font-bold shadow-sm cursor-pointer"
                     >
-                      <span>تصفح قطع القسم</span>
-                      <ArrowDown className="w-3.5 h-3.5" />
+                      <span>
+                        {isExpanded
+                          ? 'عرض أقل'
+                          : `إظهار جميع منتجات القسم (${sectionProducts.length})`}
+                      </span>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 transition-transform duration-300 ${
+                          isExpanded ? 'rotate-180' : ''
+                        }`}
+                      />
                     </button>
                   )}
                 </div>
 
-                {/* Products Grid for this section */}
+                {/* Products Grid for this section (4 side-by-side on mobile & desktop) */}
                 {sectionProducts.length === 0 ? (
-                  <div className="bg-stone-900/30 border border-stone-800/80 rounded-2xl p-8 sm:p-10 text-center text-stone-400">
+                  <div className="bg-stone-900/30 border border-stone-800/80 rounded-2xl p-6 sm:p-10 text-center text-stone-400">
                     <div className="w-12 h-12 rounded-xl bg-stone-800/50 border border-stone-700/40 flex items-center justify-center mx-auto text-amber-400 mb-3">
                       <Sparkles className="w-6 h-6" />
                     </div>
@@ -227,40 +245,16 @@ export const ProductGrid: React.FC = () => {
                     )}
                   </div>
                 ) : (
-                  <>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                      {(expandedSections[section.id] ? sectionProducts : sectionProducts.slice(0, 3)).map((product, pIdx) => (
-                        <ProductCard key={product.id} product={product} priority={index === 0 && pIdx < 3} />
-                      ))}
-                    </div>
-
-                    {sectionProducts.length > 3 && (
-                      <div className="mt-8 flex justify-center">
-                        <button
-                          id={`toggle-section-${section.id}-btn`}
-                          type="button"
-                          onClick={() => toggleSection(section.id)}
-                          className="inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-stone-900/90 border border-stone-800 hover:border-amber-500/60 text-stone-200 hover:text-amber-400 hover:bg-stone-850 active:scale-95 transition-all text-xs sm:text-sm font-bold shadow-lg shadow-black/40 group cursor-pointer"
-                        >
-                          <span>
-                            {expandedSections[section.id]
-                              ? 'إخفاء باقي منتجات القسم'
-                              : `إظهار جميع منتجات القسم (${sectionProducts.length})`}
-                          </span>
-                          <ChevronDown
-                            className={`w-4 h-4 text-amber-400 transition-transform duration-300 ${
-                              expandedSections[section.id] ? 'rotate-180' : ''
-                            }`}
-                          />
-                        </button>
-                      </div>
-                    )}
-                  </>
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5 lg:gap-6">
+                    {getSectionVisibleProducts(sectionProducts, isExpanded).map((product, pIdx) => (
+                      <ProductCard key={product.id} product={product} priority={index === 0 && pIdx < 4} />
+                    ))}
+                  </div>
                 )}
 
                 {/* Elegant separator if not the last section */}
                 {index < activeSections.length - 1 && (
-                  <div className="mt-14 sm:mt-18 pt-6 border-b border-stone-800/60" />
+                  <div className="mt-8 sm:mt-16 pt-4 sm:pt-6 border-b border-stone-800/60" />
                 )}
               </section>
             );

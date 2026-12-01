@@ -76,7 +76,7 @@ export const HeroCoverflow: React.FC = () => {
 
   return (
     <div
-      className="relative overflow-hidden bg-gradient-to-b from-stone-950 via-stone-900/60 to-stone-950 pt-8 pb-12 sm:pt-10 sm:pb-16 border-b border-stone-800/80 select-none"
+      className="relative overflow-hidden bg-gradient-to-b from-stone-950 via-stone-900/60 to-stone-950 pt-5 pb-7 sm:pt-10 sm:pb-16 border-b border-stone-800/80 select-none"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
@@ -87,14 +87,14 @@ export const HeroCoverflow: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         {/* Simple Centered Heading as requested */}
-        <div className="text-center max-w-xl mx-auto mb-6 sm:mb-8">
-          <h2 className="text-2xl sm:text-3xl font-black text-stone-100 tracking-tight">
+        <div className="text-center max-w-xl mx-auto mb-3 sm:mb-8">
+          <h2 className="text-xl sm:text-3xl font-black text-stone-100 tracking-tight">
             المجموعة المميزة
           </h2>
         </div>
 
-        {/* 3D Stretched Infinite Coverflow Stage - Enlarged Cards as requested */}
-        <div className="relative max-w-5xl mx-auto h-[400px] sm:h-[490px] md:h-[540px] flex items-center justify-center [perspective:1200px] touch-pan-y">
+        {/* 3D Stretched Infinite Coverflow Stage - Comfortable height on mobile & enlarged on desktop */}
+        <div className="relative max-w-5xl mx-auto h-[300px] sm:h-[490px] md:h-[540px] flex items-center justify-center [perspective:1200px] touch-pan-y">
           {/* Navigation Controls - Hidden on mobile (swipe only) */}
           <button
             id="coverflow-prev-btn"
@@ -173,7 +173,7 @@ export const HeroCoverflow: React.FC = () => {
                     willChange: 'transform, opacity',
                     transition: 'transform 450ms cubic-bezier(0.25, 1, 0.5, 1), opacity 450ms ease-out'
                   }}
-                  className={`absolute w-[265px] sm:w-[325px] md:w-[370px] aspect-[4/5] rounded-2xl overflow-hidden bg-stone-900 border cursor-pointer group shadow-2xl ${
+                  className={`absolute w-[210px] sm:w-[325px] md:w-[370px] aspect-[4/5] rounded-2xl overflow-hidden bg-stone-900 border cursor-pointer group shadow-2xl ${
                     isCenter
                       ? 'border-amber-500/60 shadow-black/90 ring-2 ring-amber-500/30'
                       : 'border-stone-800 shadow-black/60'
@@ -213,7 +213,7 @@ export const HeroCoverflow: React.FC = () => {
         </div>
 
         {/* Dots indicator */}
-        <div className="flex justify-center items-center gap-2 mt-6">
+        <div className="flex justify-center items-center gap-2 mt-4 sm:mt-6">
           {items.map((_, idx) => (
             <button
               key={idx}

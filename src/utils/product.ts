@@ -34,3 +34,17 @@ export function getTotalStock(product: Product | undefined): number {
 export function isComingSoon(product: Product): boolean {
   return product?.comingSoon === true || getTotalStock(product) <= 0;
 }
+
+export const SECTION_PREVIEW_COUNT = 4;
+
+/** إرجاع منتجات القسم المرئية: صف واحد (4 منتجات) عند الطي أو الكل عند التوسيع. */
+export function getSectionVisibleProducts(products: Product[], isExpanded: boolean): Product[] {
+  if (isExpanded) return products;
+  return products.slice(0, SECTION_PREVIEW_COUNT);
+}
+
+/** هل يوجد أكثر من 4 منتجات لإظهار زر التوسيع أعلى القسم؟ */
+export function canExpandSection(products: Product[]): boolean {
+  return products.length > SECTION_PREVIEW_COUNT;
+}
+

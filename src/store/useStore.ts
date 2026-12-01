@@ -76,17 +76,12 @@ export interface StoreState {
   setSelectedProduct: (product: Product | null) => void;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
-  isWishlistOpen: boolean;
-  setIsWishlistOpen: (open: boolean) => void;
   isSizeAdvisorOpen: boolean;
   setIsSizeAdvisorOpen: (open: boolean) => void;
   isCheckoutOpen: boolean;
   setIsCheckoutOpen: (open: boolean) => void;
   isAdminLoggedIn: boolean;
   setIsAdminLoggedIn: (logged: boolean) => void;
-  shareModalProduct: Product | null;
-  openShareModal: (product: Product) => void;
-  closeShareModal: () => void;
   quickLookProduct: Product | null;
   openQuickLook: (product: Product) => void;
   closeQuickLook: () => void;
@@ -156,11 +151,6 @@ export interface StoreState {
   removeFromCart: (itemId: string) => void;
   clearCart: () => void;
 
-  // Wishlist (per device)
-  wishlist: string[];
-  toggleWishlist: (productId: string) => void;
-  removeFromWishlist: (productId: string) => void;
-
   // Coupons (synced with Firebase Firestore)
   coupons: Coupon[];
   appliedCoupon: Coupon | null;
@@ -210,7 +200,6 @@ const STORAGE_KEY_V5 = 'beyond_hoodies_storage_v5';
 function loadLocalDeviceData() {
   const defaults = {
     cart: [] as CartItem[],
-    wishlist: [] as string[],
     isAdminLoggedIn: false,
     adminCredentials: { username: '', password: '' } as AdminCredentials,
     activeView: 'home' as ActiveView,
@@ -257,7 +246,6 @@ function loadLocalDeviceData() {
     return {
       ...defaults,
       cart: Array.isArray(parsed.cart) ? parsed.cart : [],
-      wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : [],
       activeView: (parsed.activeView === 'admin' ? 'admin' : 'home') as ActiveView,
       settings: parsedSettings,
       sections: Array.isArray(parsed.sections) && parsed.sections.length > 0 ? parsed.sections : INITIAL_SECTIONS,
@@ -285,7 +273,6 @@ function saveLocalDeviceData(s: StoreState) {
         ...item,
         product: { ...item.product, images: (item.product?.images || []).filter((i) => !i.startsWith('data:')).slice(0, 1) }
       })),
-      wishlist: s.wishlist,
       activeView: s.activeView === 'admin' ? 'admin' : 'home',
       settings: s.settings,
       governorates: s.governorates,
@@ -322,7 +309,6 @@ const localDeviceData = loadLocalDeviceData();
 const listeners = new Set<() => void>();
 
 let lastSavedCart = localDeviceData.cart;
-let lastSavedWishlist = localDeviceData.wishlist;
 let lastSavedActiveView = localDeviceData.activeView;
 let lastSavedSettings = localDeviceData.settings;
 let lastSavedGovernorates = localDeviceData.governorates;
@@ -333,7 +319,6 @@ let lastSavedProductTemplates = localDeviceData.productTemplates;
 function notify() {
   if (
     state.cart !== lastSavedCart ||
-    state.wishlist !== lastSavedWishlist ||
     state.activeView !== lastSavedActiveView ||
     state.settings !== lastSavedSettings ||
     state.governorates !== lastSavedGovernorates ||
@@ -342,7 +327,6 @@ function notify() {
     state.productTemplates !== lastSavedProductTemplates
   ) {
     lastSavedCart = state.cart;
-    lastSavedWishlist = state.wishlist;
     lastSavedActiveView = state.activeView;
     lastSavedSettings = state.settings;
     lastSavedGovernorates = state.governorates;
@@ -367,8 +351,6 @@ let state: StoreState = {
   setSelectedProduct: (product) => update(() => ({ selectedProduct: product })),
   isCartOpen: false,
   setIsCartOpen: (open) => update(() => ({ isCartOpen: open })),
-  isWishlistOpen: false,
-  setIsWishlistOpen: (open) => update(() => ({ isWishlistOpen: open })),
   isSizeAdvisorOpen: false,
   setIsSizeAdvisorOpen: (open) => update(() => ({ isSizeAdvisorOpen: open })),
   isCheckoutOpen: false,
@@ -391,9 +373,6 @@ let state: StoreState = {
       update(() => ({ orders: [], coupons: [] }));
     }
   },
-  shareModalProduct: null,
-  openShareModal: (product) => update(() => ({ shareModalProduct: product })),
-  closeShareModal: () => update(() => ({ shareModalProduct: null })),
   quickLookProduct: null,
   openQuickLook: (product) => update(() => ({ quickLookProduct: product })),
   closeQuickLook: () => update(() => ({ quickLookProduct: null })),
@@ -678,7 +657,6 @@ let state: StoreState = {
       update((prev) => ({
         products: prev.products.filter((p) => p.id !== id),
         cart: prev.cart.filter((c) => c.productId !== id),
-        wishlist: prev.wishlist.filter((wId) => wId !== id),
         selectedProduct: prev.selectedProduct?.id === id ? null : prev.selectedProduct
       }));
       state.addToast({ type: 'error', title: 'تم حذف المنتج نهائياً', description: prod?.name });
@@ -888,34 +866,6 @@ let state: StoreState = {
       type: 'error',
       title: 'تم إفراغ سلة المشتريات بالكامل',
       description: `تم إزالة ${count} عناصر من السلة`
-    });
-  },
-
-  // Wishlist
-  wishlist: localDeviceData.wishlist,
-  toggleWishlist: (productId) => {
-    const inWishlist = state.wishlist.includes(productId);
-    const product = state.products.find((p) => p.id === productId);
-    if (inWishlist) {
-      state.removeFromWishlist(productId);
-    } else {
-      update((prev) => ({ wishlist: [...prev.wishlist, productId] }));
-      state.addToast({
-        type: 'success',
-        title: 'تمت الإضافة إلى المفضلة',
-        description: product?.name
-      });
-    }
-  },
-  removeFromWishlist: (productId) => {
-    const product = state.products.find((p) => p.id === productId);
-    update((prev) => ({
-      wishlist: prev.wishlist.filter((id) => id !== productId)
-    }));
-    state.addToast({
-      type: 'error',
-      title: 'تم الحذف من المفضلة',
-      description: product?.name || ''
     });
   },
 

@@ -23,20 +23,20 @@ export const ComingSoon: React.FC = () => {
       : '';
 
   return (
-    <section id="coming-soon-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-      <div className="text-center mb-8 sm:mb-10">
+    <section id="coming-soon-section" className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-8 sm:py-14">
+      <div className="text-center mb-6 sm:mb-10">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold">
           <Sparkles className="w-3.5 h-3.5" />
           ترقبوا جديدنا
         </span>
-        <h2 className="mt-3 text-2xl sm:text-3xl font-black text-stone-100">{title}</h2>
-        <p className="mt-2 text-sm text-stone-400">{subtitle}</p>
+        <h2 className="mt-3 text-xl sm:text-3xl font-black text-stone-100">{title}</h2>
+        <p className="mt-1.5 text-xs sm:text-sm text-stone-400">{subtitle}</p>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-6">
         {items.map((p) => (
           <div key={p.id} className="relative overflow-hidden rounded-2xl border border-stone-800 bg-stone-900/60">
-            <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-amber-500 text-black text-[10px] font-black">
+            <span className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-10 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-amber-500 text-black text-[10px] font-black">
               قريباً
             </span>
             <div className="aspect-[4/5] bg-stone-950">
@@ -51,9 +51,9 @@ export const ComingSoon: React.FC = () => {
                 />
               )}
             </div>
-            <div className="p-3 sm:p-4 text-center">
-              <h3 className="text-sm font-bold text-stone-100 truncate">{p.name}</h3>
-              {p.subtitle && <p className="mt-1 text-[11px] text-stone-500 truncate">{p.subtitle}</p>}
+            <div className="p-2.5 sm:p-4 text-center">
+              <h3 className="text-xs sm:text-sm font-bold text-stone-100 truncate">{p.name}</h3>
+              {p.subtitle && <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] text-stone-500 truncate">{p.subtitle}</p>}
             </div>
           </div>
         ))}

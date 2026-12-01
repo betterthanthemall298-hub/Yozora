@@ -5,10 +5,8 @@ import { HoodieSize } from '../types';
 import {
   ArrowRight,
   ShoppingBag,
-  Heart,
   Check,
   Package,
-  Share2,
   Palette,
   Tag
 } from 'lucide-react';
@@ -18,10 +16,7 @@ export const ProductDetailPage: React.FC = () => {
   const {
     selectedProduct,
     addToCart,
-    wishlist,
-    toggleWishlist,
     setActiveView,
-    openShareModal,
     products,
     setIsCheckoutOpen
   } = useStore();
@@ -62,7 +57,6 @@ export const ProductDetailPage: React.FC = () => {
     );
   }
 
-  const isFav = wishlist.includes(product.id);
   const colors = product.colors || [];
   const currentColor = colors[selectedColorIndex] || colors[0];
   const totalStock = getTotalStock(product);
@@ -97,7 +91,7 @@ export const ProductDetailPage: React.FC = () => {
   // Recommended Products: other products in the store
   const relatedProducts = products
     .filter((p) => p.id !== product.id && !isComingSoon(p))
-    .slice(0, 3);
+    .slice(0, 4);
 
   const subtotal = (product.price || 0) * quantity;
 
@@ -156,30 +150,6 @@ export const ProductDetailPage: React.FC = () => {
                   {product.badge}
                 </div>
               )}
-              {/* Wishlist Button */}
-              <button
-                id="product-page-wishlist-toggle"
-                type="button"
-                onClick={() => toggleWishlist(product.id)}
-                className={`absolute top-4 left-4 p-3 rounded-2xl backdrop-blur-md border transition-all ${
-                  isFav
-                    ? 'bg-rose-950/80 border-rose-800 text-rose-400'
-                    : 'bg-stone-950/70 border-stone-800 text-stone-300 hover:text-white'
-                }`}
-                title="المفضلة"
-              >
-                <Heart className={`w-5 h-5 ${isFav ? 'fill-rose-400' : ''}`} />
-              </button>
-              {/* Share Button on Image */}
-              <button
-                id="product-page-share-image-btn"
-                type="button"
-                onClick={() => openShareModal(product)}
-                className="absolute top-4 left-18 p-3 rounded-2xl backdrop-blur-md border border-stone-800 bg-stone-950/70 text-stone-300 hover:text-white hover:border-amber-500/50 transition-all"
-                title="مشاركة هذا الهودي"
-              >
-                <Share2 className="w-5 h-5" />
-              </button>
             </div>
 
             {/* Thumbnail Strip inside the Gallery Card */}
@@ -489,7 +459,7 @@ export const ProductDetailPage: React.FC = () => {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-6">
           {relatedProducts.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}

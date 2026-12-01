@@ -285,4 +285,112 @@ test('createTemplatePayload and applyTemplateToFormValues preserve template immu
   assert.deepEqual(computed, { M: 8, L: 14, XL: 10, '2XL': 3 });
 });
 
+test('getSectionVisibleProducts slices to 4 items when collapsed and returns all when expanded', async () => {
+  const { getSectionVisibleProducts, canExpandSection } = await import('./product');
+
+  const makeProd = (id: string): Product => ({
+    id,
+    name: `هودي ${id}`,
+    subtitle: 'Drop',
+    category: 'oversized',
+    price: 800,
+    description: '',
+    fit: 'Oversized',
+    sizesStock: { M: 1, L: 1, XL: 1, '2XL': 1 },
+    colors: [],
+    images: [],
+    isFeatured: false,
+    rating: 5,
+    reviewsCount: 0
+  });
+
+  const fourItems = ['1', '2', '3', '4'].map(makeProd);
+  const sixItems = ['1', '2', '3', '4', '5', '6'].map(makeProd);
+
+  assert.equal(canExpandSection(fourItems), false);
+  assert.equal(canExpandSection(sixItems), true);
+
+  assert.equal(getSectionVisibleProducts(sixItems, false).length, 4);
+  assert.deepEqual(
+    getSectionVisibleProducts(sixItems, false).map((p) => p.id),
+    ['1', '2', '3', '4']
+  );
+  assert.equal(getSectionVisibleProducts(sixItems, true).length, 6);
+});
+
+test('resolveOrderItemDetails falls back to catalog product images/color and getOrderBreakdown computes totals', async () => {
+  const { resolveOrderItemDetails, getOrderBreakdown } = await import('./orderCard');
+
+  const catalogProducts: Product[] = [
+    {
+      id: 'h-1',
+      name: 'هودي ميلتون',
+      subtitle: 'Melton Drop',
+      category: 'oversized',
+      price: 750,
+      description: '',
+      fit: 'Oversized',
+      sizesStock: { M: 2, L: 2, XL: 2, '2XL': 2 },
+      colors: [{ name: 'برجندي', hex: '#5b1e2d' }],
+      images: ['https://example.com/hoodie-main.jpg', 'https://example.com/hoodie-back.jpg'],
+      isFeatured: false,
+      rating: 5,
+      reviewsCount: 0
+    }
+  ];
+
+  const resolved = resolveOrderItemDetails(
+    {
+      productId: 'h-1',
+      productName: 'هودي ميلتون',
+      image: '',
+      size: 'XL',
+      price: 750,
+      quantity: 2
+    },
+    catalogProducts
+  );
+
+  assert.equal(resolved.image, 'https://example.com/hoodie-main.jpg');
+  assert.equal(resolved.images.length, 2);
+  assert.equal(resolved.subtitle, 'Melton Drop');
+  assert.equal(resolved.colorName, 'برجندي');
+  assert.equal(resolved.lineTotal, 1500);
+
+  const breakdown = getOrderBreakdown({
+    id: 'ord-1',
+    orderNumber: '1050',
+    customerName: 'كريم أحمد',
+    phone: '01012345678',
+    governorate: 'القاهرة',
+    center: 'المعادي',
+    address: 'شارع 9',
+    items: [
+      {
+        productId: 'h-1',
+        productName: 'هودي ميلتون',
+        image: 'https://example.com/hoodie-main.jpg',
+        size: 'XL',
+        price: 750,
+        quantity: 2
+      }
+    ],
+    subtotal: 1500,
+    shippingCost: 45,
+    discount: 100,
+    couponCode: 'YOZ100',
+    total: 1445,
+    status: 'pending',
+    createdAt: '2026-12-01T12:00:00.000Z'
+  });
+
+  assert.equal(breakdown.totalPieces, 2);
+  assert.equal(breakdown.subtotal, 1500);
+  assert.equal(breakdown.shippingCost, 45);
+  assert.equal(breakdown.discount, 100);
+  assert.equal(breakdown.total, 1445);
+  assert.equal(breakdown.statusLabel, 'قيد المراجعة');
+  assert.equal(breakdown.fullLocation, 'القاهرة — المعادي');
+});
+
 

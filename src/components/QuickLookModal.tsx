@@ -4,19 +4,15 @@ import { HoodieSize } from '../types';
 import { getColorSizeStock } from '../utils/product';
 import {
   X,
-  Heart,
   ShoppingBag,
-  Sparkles,
   ShieldCheck,
   Truck,
   RotateCcw,
   Check,
   Star,
-  Share2,
   ExternalLink,
   ChevronLeft,
   ChevronRight,
-  Flame,
   Zap,
   Package
 } from 'lucide-react';
@@ -26,9 +22,6 @@ export const QuickLookModal: React.FC = () => {
     quickLookProduct,
     closeQuickLook,
     addToCart,
-    wishlist,
-    toggleWishlist,
-    openShareModal,
     setSelectedProduct,
     setActiveView,
     setIsCheckoutOpen
@@ -65,7 +58,6 @@ export const QuickLookModal: React.FC = () => {
   if (!quickLookProduct) return null;
 
   const product = quickLookProduct;
-  const isFav = wishlist.includes(product.id);
   const sizes: HoodieSize[] = ['M', 'L', 'XL', '2XL'];
   const colors = product.colors || [];
   const currentColor = colors[selectedColorIndex] || colors[0];
@@ -127,30 +119,8 @@ export const QuickLookModal: React.FC = () => {
         {/* Subtle top accent bar */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-600 via-amber-400 to-amber-600 z-20" />
 
-        {/* Floating Top Controls (Close, Wishlist, Share) */}
+        {/* Floating Top Close Control */}
         <div className="absolute top-4 left-4 z-20 flex items-center gap-2">
-          <button
-            id="quick-look-wishlist-btn"
-            type="button"
-            onClick={() => toggleWishlist(product.id)}
-            className={`w-9 h-9 rounded-full backdrop-blur-md border flex items-center justify-center transition-all ${
-              isFav
-                ? 'bg-rose-950/80 border-rose-800/80 text-rose-400'
-                : 'bg-stone-950/80 border-stone-700/80 text-stone-300 hover:text-white'
-            }`}
-            title={isFav ? 'في المفضلة' : 'إضافة للمفضلة'}
-          >
-            <Heart className={`w-4 h-4 ${isFav ? 'fill-rose-400' : ''}`} />
-          </button>
-          <button
-            id="quick-look-share-btn"
-            type="button"
-            onClick={() => openShareModal(product)}
-            className="w-9 h-9 rounded-full bg-stone-950/80 backdrop-blur-md border border-stone-700/80 text-stone-300 hover:text-amber-400 flex items-center justify-center transition-all"
-            title="مشاركة المنتج"
-          >
-            <Share2 className="w-4 h-4" />
-          </button>
           <button
             id="close-quick-look-btn"
             type="button"

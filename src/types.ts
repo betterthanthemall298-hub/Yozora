@@ -170,4 +170,4 @@ export interface AdminCredentials {
   updatedAt?: string;
 }
 
-export type ActiveView = 'home' | 'catalog' | 'tracking' | 'reviews' | 'admin' | 'cart' | 'product' | 'wishlist';
+export type ActiveView = 'home' | 'catalog' | 'tracking' | 'reviews' | 'admin' | 'cart' | 'product';

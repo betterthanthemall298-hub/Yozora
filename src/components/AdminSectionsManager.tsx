@@ -218,43 +218,62 @@ export const AdminSectionsManager: React.FC = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-xs text-stone-300 font-medium mb-1">
-                اسم القسم <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="مثال: طبعات الشتاء الحصرية"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-100 placeholder-stone-600 focus:outline-none focus:border-amber-500"
-              />
+          <div className="space-y-4">
+            <div className="p-3.5 rounded-xl bg-stone-900/70 border border-stone-800/90 space-y-2.5">
+              <div>
+                <label htmlFor="new-section-name-input" className="block text-xs text-stone-200 font-bold mb-1">
+                  اسم القسم <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  id="new-section-name-input"
+                  type="text"
+                  required
+                  placeholder="مثال: طبعات الشتاء الحصرية"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2.5 text-sm font-bold text-stone-100 placeholder-stone-600 focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="new-section-subtitle-input" className="block text-[11px] text-stone-400 font-medium mb-1">
+                  وصف أو تعليق تحت اسم القسم (يظهر بخط أصغر أسفل اسم القسم)
+                </label>
+                <input
+                  id="new-section-subtitle-input"
+                  type="text"
+                  placeholder="مثال: تشكيلة فاخرة مجهزة بأعلى دقة طباعة أو ملاحظة للعملاء..."
+                  value={newSubtitle}
+                  onChange={(e) => setNewSubtitle(e.target.value)}
+                  className="w-full bg-stone-950 border border-stone-800/80 rounded-xl px-3 py-2 text-[11px] text-stone-300 placeholder-stone-600 focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              {(newName.trim() || newSubtitle.trim()) && (
+                <div className="pt-2 border-t border-stone-800/70">
+                  <span className="text-[10px] text-amber-400/80 block mb-1">معاينة ظهور العنوان في المتجر:</span>
+                  <div className="text-base font-black text-stone-100 leading-tight">
+                    {newName.trim() || 'اسم القسم'}
+                  </div>
+                  {newSubtitle.trim() && (
+                    <div className="text-[11px] text-stone-400 mt-0.5 leading-relaxed">
+                      {newSubtitle.trim()}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <div>
-              <label className="block text-xs text-stone-300 font-medium mb-1">
+              <label htmlFor="new-section-badge-input" className="block text-xs text-stone-300 font-medium mb-1">
                 الشارة الترويجية (Badge - اختياري)
               </label>
               <input
+                id="new-section-badge-input"
                 type="text"
                 placeholder="مثال: خصم 20% أو إصدار محدود"
                 value={newBadge}
                 onChange={(e) => setNewBadge(e.target.value)}
-                className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-100 placeholder-stone-600 focus:outline-none focus:border-amber-500"
-              />
-            </div>
-
-            <div className="sm:col-span-3">
-              <label className="block text-xs text-stone-300 font-medium mb-1">
-                الوصف الترويجي القصير (اختياري)
-              </label>
-              <input
-                type="text"
-                placeholder="مثال: تشكيلة فاخرة مجهزة بأعلى دقة طباعة وتطريز"
-                value={newSubtitle}
-                onChange={(e) => setNewSubtitle(e.target.value)}
                 className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-100 placeholder-stone-600 focus:outline-none focus:border-amber-500"
               />
             </div>
@@ -440,40 +459,46 @@ export const AdminSectionsManager: React.FC = () => {
             </div>
 
             <div className="space-y-4">
-              <div>
-                <label className="block text-xs text-stone-300 font-medium mb-1">
-                  اسم القسم <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-100 focus:outline-none focus:border-amber-500"
-                />
+              <div className="p-3.5 rounded-xl bg-stone-950/70 border border-stone-800 space-y-2.5">
+                <div>
+                  <label htmlFor="edit-section-name-input" className="block text-xs text-stone-200 font-bold mb-1">
+                    اسم القسم <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    id="edit-section-name-input"
+                    type="text"
+                    required
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2.5 text-sm font-bold text-stone-100 focus:outline-none focus:border-amber-500"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="edit-section-subtitle-input" className="block text-[11px] text-stone-400 font-medium mb-1">
+                    وصف أو تعليق تحت اسم القسم (يظهر بخط أصغر أسفل اسم القسم)
+                  </label>
+                  <textarea
+                    id="edit-section-subtitle-input"
+                    rows={2}
+                    placeholder="اكتب وصفاً أو تعليقاً يظهر بخط أصغر أسفل اسم القسم..."
+                    value={editSubtitle}
+                    onChange={(e) => setEditSubtitle(e.target.value)}
+                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3 py-2 text-[11px] text-stone-300 placeholder-stone-600 focus:outline-none focus:border-amber-500"
+                  />
+                </div>
               </div>
 
               <div>
-                <label className="block text-xs text-stone-300 font-medium mb-1">
-                  الشارة الترويجية (Badge)
+                <label htmlFor="edit-section-badge-input" className="block text-xs text-stone-300 font-medium mb-1">
+                  الشارة الترويجية (Badge - اختياري)
                 </label>
                 <input
+                  id="edit-section-badge-input"
                   type="text"
                   placeholder="مثال: الأكثر مبيعاً أو جديد"
                   value={editBadge}
                   onChange={(e) => setEditBadge(e.target.value)}
-                  className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-100 focus:outline-none focus:border-amber-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs text-stone-300 font-medium mb-1">
-                  الوصف الترويجي
-                </label>
-                <textarea
-                  rows={2}
-                  value={editSubtitle}
-                  onChange={(e) => setEditSubtitle(e.target.value)}
                   className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-100 focus:outline-none focus:border-amber-500"
                 />
               </div>

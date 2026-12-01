@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useStore } from '../store/useStore';
 import {
   ShoppingBag,
-  Heart,
   Search,
   Package,
   Lock,
@@ -17,7 +16,6 @@ export const Navbar: React.FC = () => {
     activeView,
     setActiveView,
     getCartItemsCount,
-    wishlist,
     searchQuery,
     setSearchQuery,
     settings,
@@ -25,7 +23,6 @@ export const Navbar: React.FC = () => {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const cartCount = getCartItemsCount();
-  const wishlistCount = wishlist.length;
   const storeInitial = (settings.storeName || 'Yozora').trim().charAt(0).toUpperCase();
 
   const handleNavClick = (view: ActiveView) => {
@@ -160,28 +157,8 @@ export const Navbar: React.FC = () => {
             </div>
           </div>
 
-          {/* Action Icons (Wishlist, Cart, Admin) */}
+          {/* Action Icons (Cart, Admin, Mobile Menu) */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Wishlist Button -> Open Dedicated Wishlist Page */}
-            <button
-              id="navbar-wishlist-btn"
-              type="button"
-              onClick={() => handleNavClick('wishlist')}
-              className={`relative p-2.5 rounded-xl border transition-all ${
-                activeView === 'wishlist'
-                  ? 'bg-rose-950/40 border-rose-500/50 text-rose-300'
-                  : 'bg-stone-900 border-stone-800 text-stone-300 hover:text-rose-400 hover:border-stone-700'
-              }`}
-              title="المفضلة"
-              aria-label={`المفضلة${wishlistCount > 0 ? ` (${wishlistCount})` : ''}`}
-            >
-              <Heart className={`w-5 h-5 ${wishlistCount > 0 ? 'text-rose-400 fill-rose-400/30' : ''}`} />
-              {wishlistCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
-                  {wishlistCount}
-                </span>
-              )}
-            </button>
 
             {/* Cart Button */}
             <button
@@ -242,7 +219,8 @@ export const Navbar: React.FC = () => {
             <input
               id="mobile-search-input"
               type="text"
-              placeholder="ابحث عن الهودي أو اللون المفتاح..."
+              aria-label="ابحث عن الهودي أو اللون"
+              placeholder="ابحث عن الهودي أو اللون..."
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -250,7 +228,18 @@ export const Navbar: React.FC = () => {
               }}
               className="w-full bg-stone-900/90 border border-stone-800 rounded-xl px-3 py-2 pl-9 text-xs text-stone-200 placeholder-stone-500 focus:outline-none focus:border-amber-500"
             />
-            <Search className="w-4 h-4 text-stone-500 absolute left-3 top-2.5" />
+            {searchQuery ? (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="مسح البحث"
+                className="absolute left-2.5 top-2.5 text-stone-400 hover:text-stone-200"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            ) : (
+              <Search className="w-4 h-4 text-stone-500 absolute left-3 top-2.5 pointer-events-none" />
+            )}
           </div>
         </div>
 

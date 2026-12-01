@@ -6,15 +6,12 @@ import { HeroCoverflow } from './components/HeroCoverflow';
 import { ProductGrid } from './components/ProductGrid';
 import { ComingSoon } from './components/ComingSoon';
 import { CustomerReviewsGallery } from './components/CustomerReviewsGallery';
-import { WishlistDrawer } from './components/WishlistDrawer';
 
 import { CartPage } from './components/CartPage';
 import { ProductDetailPage } from './components/ProductDetailPage';
 import { OrderTrackingView } from './components/OrderTrackingView';
-import { WishlistPage } from './components/WishlistPage';
 import { CheckoutModal } from './components/CheckoutModal';
 import { QuickLookModal } from './components/QuickLookModal';
-import { ProductShareModal } from './components/ProductShareModal';
 
 const AdminDashboard = React.lazy(() =>
   import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
@@ -42,12 +39,8 @@ export default function App() {
     setSelectedProduct,
     quickLookProduct,
     closeQuickLook,
-    shareModalProduct,
-    closeShareModal,
     isCheckoutOpen,
     setIsCheckoutOpen,
-    isWishlistOpen,
-    setIsWishlistOpen,
     deleteModalState,
     closeDeleteModal
   } = useStore();
@@ -66,9 +59,7 @@ export default function App() {
     activeView,
     selectedProduct,
     quickLookProduct,
-    shareModalProduct,
     isCheckoutOpen,
-    isWishlistOpen,
     isDeleteOpen: deleteModalState.isOpen,
     products
   });
@@ -78,9 +69,7 @@ export default function App() {
       activeView,
       selectedProduct,
       quickLookProduct,
-      shareModalProduct,
       isCheckoutOpen,
-      isWishlistOpen,
       isDeleteOpen: deleteModalState.isOpen,
       products
     };
@@ -89,9 +78,7 @@ export default function App() {
   // Calculate whether any modal or overlay drawer is currently open
   const isAnyModalOpen = Boolean(
     quickLookProduct ||
-    shareModalProduct ||
     isCheckoutOpen ||
-    isWishlistOpen ||
     deleteModalState.isOpen
   );
 
@@ -203,12 +190,8 @@ export default function App() {
       // Check if any modal is currently open -> close it first without navigating away
       if (current.quickLookProduct) {
         closeQuickLook();
-      } else if (current.shareModalProduct) {
-        closeShareModal();
       } else if (current.isCheckoutOpen) {
         setIsCheckoutOpen(false);
-      } else if (current.isWishlistOpen) {
-        setIsWishlistOpen(false);
       } else if (current.isDeleteOpen) {
         closeDeleteModal();
       } else {
@@ -247,9 +230,7 @@ export default function App() {
     };
   }, [
     closeQuickLook,
-    closeShareModal,
     setIsCheckoutOpen,
-    setIsWishlistOpen,
     closeDeleteModal,
     setActiveView,
     setSelectedProduct
@@ -261,10 +242,8 @@ export default function App() {
       <ToastContainer />
       <ShopifyOrderBanner />
       <DeleteConfirmationModal />
-      <WishlistDrawer />
       <FloatingWhatsAppButton />
 
-      <ProductShareModal />
       <CheckoutModal />
       <QuickLookModal />
 
@@ -287,9 +266,6 @@ export default function App() {
 
         {/* Dedicated Standalone Cart Page */}
         {activeView === 'cart' && <CartPage />}
-
-        {/* Dedicated Wishlist Page */}
-        {activeView === 'wishlist' && <WishlistPage />}
 
         {/* Dedicated Product Detail Page */}
         {activeView === 'product' && <ProductDetailPage />}
