@@ -48,3 +48,66 @@ export function canExpandSection(products: Product[]): boolean {
   return products.length > SECTION_PREVIEW_COUNT;
 }
 
+export const DEFAULT_FIT_OPTIONS = [
+  'أوفر سايز (Oversized)',
+  'بوكس فيت (Boxfit)',
+  'ريجيولار فيت (Regular)'
+] as const;
+
+function getFitCategoryKey(fit: string): string {
+  const lower = fit.toLowerCase();
+  if (lower.includes('oversiz') || lower.includes('أوفر') || lower.includes('اوفر')) return 'oversized';
+  if (lower.includes('box') || lower.includes('بوكس')) return 'boxfit';
+  if (lower.includes('regular') || lower.includes('ريجيولار') || lower.includes('عادي') || lower.includes('كلاسيك')) return 'regular';
+  return lower.trim();
+}
+
+/**
+ * إرجاع قائمة القصات المتاحة للمنتج لاختيار العميل.
+ * يحترم القصات المخصصة إن وجدت في المنتج، مع الحفاظ على القصة الافتراضية وإضافة الخيارات القياسية دون تكرار.
+ */
+export function getProductFitOptions(product?: { fit?: string; availableFits?: string[] } | null): string[] {
+  const customFits = Array.isArray(product?.availableFits)
+    ? product!.availableFits.map((f) => String(f || '').trim()).filter(Boolean)
+    : [];
+
+  if (customFits.length > 0) {
+    return Array.from(new Set(customFits));
+  }
+
+  const primaryFit = String(product?.fit || '').trim();
+  const result: string[] = [];
+  const seenKeys = new Set<string>();
+
+  const pushUnique = (label: string) => {
+    const clean = label.trim();
+    if (!clean) return;
+    const key = getFitCategoryKey(clean);
+    if (seenKeys.has(key)) return;
+    seenKeys.add(key);
+    result.push(clean);
+  };
+
+  if (primaryFit) pushUnique(primaryFit);
+  for (const fallback of DEFAULT_FIT_OPTIONS) {
+    pushUnique(fallback);
+  }
+
+  return result;
+}
+
+export function getDefaultFit(product?: { fit?: string; availableFits?: string[] } | null): string {
+  return getProductFitOptions(product)[0] || DEFAULT_FIT_OPTIONS[0];
+}
+
+/** صيغة مختصرة لعرض القصة داخل الأزرار الضيقة على كروت الموبايل */
+export function formatCompactFitLabel(fit: string): string {
+  const clean = String(fit || '').trim();
+  if (!clean) return 'أوفر سايز';
+  const key = getFitCategoryKey(clean);
+  if (key === 'oversized') return 'أوفر سايز';
+  if (key === 'boxfit') return 'بوكس فيت';
+  if (key === 'regular') return 'ريجيولار';
+  return clean.replace(/\s*\([^)]*\)\s*/g, '').trim() || clean;
+}
+

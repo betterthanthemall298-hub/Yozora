@@ -32,7 +32,8 @@ export interface Product {
   originalPrice?: number;
   description: string;
   fabric?: string;
-  fit: string; // قصة الهودي
+  fit: string; // قصة الهودي الافتراضية
+  availableFits?: string[]; // القصات المتاحة لاختيار العميل
   weightRange?: string;
   careInstructions?: string;
   sizesStock: Record<HoodieSize, number>;
@@ -58,6 +59,7 @@ export interface ProductTemplate {
   description: string;
   fabric?: string;
   fit: string;
+  availableFits?: string[];
   weightRange?: string;
   careInstructions?: string;
   badge?: string;
@@ -70,10 +72,11 @@ export interface ProductTemplate {
 }
 
 export interface CartItem {
-  id: string; // unique item id in cart (productId + size + color)
+  id: string; // unique item id in cart (productId + size + color + fit)
   productId: string;
   product: Product;
   size: HoodieSize;
+  selectedFit?: string;
   colorName?: string;
   colorHex?: string;
   quantity: number;
@@ -89,6 +92,7 @@ export interface OrderItem {
   image: string;
   images?: string[]; // صور إضافية
   size: HoodieSize;
+  fit?: string;
   colorName?: string;
   colorHex?: string;
   price: number;

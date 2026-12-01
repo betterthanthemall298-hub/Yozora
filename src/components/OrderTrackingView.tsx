@@ -230,8 +230,8 @@ export const OrderTrackingView: React.FC = () => {
     <div id="order-tracking-view" className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
       {/* Header */}
       <div className="text-center max-w-xl mx-auto mb-8">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-900 border border-stone-800 text-amber-400 text-xs font-bold mb-3">
-          <Package className="w-4 h-4" />
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-900 border border-stone-800 text-stone-200 text-xs font-bold mb-3">
+          <Package className="w-4 h-4 text-stone-300" />
           <span>تتبع الشحنة والطلب</span>
         </div>
         <h2 className="text-2xl sm:text-4xl font-black text-stone-100">
@@ -256,7 +256,7 @@ export const OrderTrackingView: React.FC = () => {
             placeholder="أدخل رقم الطلب (مثال: 1001) أو رقم هاتفك..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 pl-16 text-xs sm:text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500 font-mono"
+            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 pl-16 text-xs sm:text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-stone-500 font-mono"
           />
           <Search className="w-4 h-4 text-stone-500 absolute left-3.5 top-3.5 pointer-events-none" />
           {searchInput && (
@@ -282,7 +282,7 @@ export const OrderTrackingView: React.FC = () => {
         <button
           id="tracking-search-submit-btn"
           type="submit"
-          className="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-black font-bold text-xs sm:text-sm transition-colors shrink-0 shadow-md shadow-amber-950/30"
+          className="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-black font-bold text-xs sm:text-sm transition-colors shrink-0 shadow-md shadow-black/30"
         >
           بحث عن الطلب
         </button>
@@ -315,7 +315,7 @@ export const OrderTrackingView: React.FC = () => {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-xs text-stone-400">رقم الطلب:</span>
-                        <span className="font-mono font-black text-amber-400 text-lg">
+                        <span className="font-mono font-black text-stone-100 text-lg">
                           #{order.orderNumber}
                         </span>
                       </div>
@@ -323,7 +323,7 @@ export const OrderTrackingView: React.FC = () => {
                         const dt = formatOrderDateTime(order.createdAt, order.createdAtMs);
                         return (
                           <div className="flex items-center gap-1.5 text-xs text-stone-400 mt-1" title={dt.full}>
-                            <Clock className="w-3.5 h-3.5 text-amber-500/80 shrink-0" />
+                            <Clock className="w-3.5 h-3.5 text-stone-400 shrink-0" />
                             <span>تاريخ الطلب:</span>
                             <span className="font-semibold text-stone-300">{dt.relative}</span>
                             {dt.full && <span className="text-[11px] text-stone-500 hidden sm:inline">({dt.full})</span>}
@@ -369,7 +369,7 @@ export const OrderTrackingView: React.FC = () => {
                         {/* Progress Line */}
                         <div className="absolute top-4 left-6 right-6 h-0.5 bg-stone-800 -z-0">
                           <div
-                            className="h-full bg-amber-500 transition-all duration-500"
+                            className="h-full bg-stone-200 transition-all duration-500"
                             style={{
                               width: `${((step - 1) / 3) * 100}%`
                             }}
@@ -381,7 +381,7 @@ export const OrderTrackingView: React.FC = () => {
                           <div
                             className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border transition-colors ${
                               step >= 1
-                                ? 'bg-amber-500 text-black border-amber-500 shadow-md shadow-amber-950/40'
+                                ? 'bg-stone-100 text-stone-950 border-white shadow-md'
                                 : 'bg-stone-900 text-stone-500 border-stone-800'
                             }`}
                           >
@@ -397,7 +397,7 @@ export const OrderTrackingView: React.FC = () => {
                           <div
                             className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border transition-colors ${
                               step >= 2
-                                ? 'bg-amber-500 text-black border-amber-500 shadow-md shadow-amber-950/40'
+                                ? 'bg-stone-100 text-stone-950 border-white shadow-md'
                                 : 'bg-stone-900 text-stone-500 border-stone-800'
                             }`}
                           >
@@ -413,7 +413,7 @@ export const OrderTrackingView: React.FC = () => {
                           <div
                             className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border transition-colors ${
                               step >= 3
-                                ? 'bg-amber-500 text-black border-amber-500 shadow-md shadow-amber-950/40'
+                                ? 'bg-stone-100 text-stone-950 border-white shadow-md'
                                 : 'bg-stone-900 text-stone-500 border-stone-800'
                             }`}
                           >
@@ -450,6 +450,7 @@ export const OrderTrackingView: React.FC = () => {
                       {(order.items || []).map((item, idx) => {
                         const matchingProduct = products.find((p) => p.id === item.productId);
                         const printSubtitle = item.subtitle || matchingProduct?.subtitle;
+                        const itemFit = item.fit || matchingProduct?.fit;
                         const itemImg = item.image || item.images?.[0] || matchingProduct?.images?.[0] || '';
                         const colorName = item.colorName || (matchingProduct?.colors && matchingProduct.colors[0]?.name);
                         const colorHex = item.colorHex || (matchingProduct?.colors && matchingProduct.colors[0]?.hex);
@@ -472,15 +473,23 @@ export const OrderTrackingView: React.FC = () => {
                                 <div className="flex flex-wrap items-center gap-2">
                                   <p className="font-bold text-stone-200">{item.productName}</p>
                                   {printSubtitle && (
-                                    <span className="text-[10px] px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300">
+                                    <span className="text-[10px] px-2 py-0.5 rounded bg-stone-800 border border-stone-700 text-stone-300">
                                       طبعة: {printSubtitle}
                                     </span>
                                   )}
                                 </div>
                                 <div className="flex flex-wrap items-center gap-2 text-stone-400 text-[11px] mt-1">
                                   <span>
-                                    المقاس: <strong className="text-amber-400 font-semibold">{item.size}</strong>
+                                    المقاس: <strong className="text-stone-100 font-semibold">{item.size}</strong>
                                   </span>
+                                  {itemFit && (
+                                    <>
+                                      <span>•</span>
+                                      <span>
+                                        القصة: <strong className="text-stone-200 font-semibold">{itemFit}</strong>
+                                      </span>
+                                    </>
+                                  )}
                                   <span>•</span>
                                   {colorName && (
                                     <span className="flex items-center gap-1.5">
@@ -498,7 +507,7 @@ export const OrderTrackingView: React.FC = () => {
                                 </div>
                               </div>
                             </div>
-                            <span className="font-mono font-bold text-amber-400 text-sm">
+                            <span className="font-mono font-bold text-stone-100 text-sm">
                               {item.price * item.quantity} ج.م
                             </span>
                           </div>
@@ -512,12 +521,12 @@ export const OrderTrackingView: React.FC = () => {
                     <div className="space-y-1">
                       {order.phone ? (
                         <div className="flex items-center gap-1.5 text-stone-300">
-                          <Phone className="w-3.5 h-3.5 text-amber-500" />
+                          <Phone className="w-3.5 h-3.5 text-stone-400" />
                           <span>الهاتف: {order.phone}</span>
                         </div>
                       ) : null}
                       <div className="flex items-start gap-1.5 text-stone-300">
-                        <MapPin className="w-3.5 h-3.5 text-amber-500 mt-0.5 shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-stone-400 mt-0.5 shrink-0" />
                         <span>
                           العنوان: {order.governorate || 'المحافظة'}
                           {order.center ? ` - المركز: ${order.center}` : ''}
@@ -542,7 +551,7 @@ export const OrderTrackingView: React.FC = () => {
                       )}
                       <div className="flex justify-between sm:justify-end gap-3 font-bold text-stone-100 border-t border-stone-800 pt-1 mt-1">
                         <span>الإجمالي المطلوب:</span>
-                        <span className="font-mono text-amber-400 text-sm">{order.total} ج.م</span>
+                        <span className="font-mono text-stone-100 text-sm">{order.total} ج.م</span>
                       </div>
                     </div>
                   </div>

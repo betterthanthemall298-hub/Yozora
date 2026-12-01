@@ -177,7 +177,7 @@ export const CustomerReviewsGallery: React.FC = () => {
                     }}
                     className={`absolute w-[220px] sm:w-[280px] md:w-[320px] h-[310px] sm:h-[380px] md:h-[420px] rounded-2xl overflow-hidden bg-stone-950 border cursor-pointer group shadow-2xl flex items-center justify-center p-2 ${
                       isCenter
-                        ? 'border-amber-500/60 shadow-black/90 ring-1 ring-amber-500/40 bg-stone-950'
+                        ? 'border-stone-400/70 shadow-black/90 ring-1 ring-white/20 bg-stone-950'
                         : 'border-stone-800/90 shadow-black/60 bg-stone-950/80'
                     }`}
                   >
@@ -195,7 +195,7 @@ export const CustomerReviewsGallery: React.FC = () => {
                     {isCenter && (
                       <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-3.5 pointer-events-none rounded-2xl">
                         <div className="flex justify-end">
-                          <div className="w-8 h-8 rounded-full bg-stone-900/95 border border-stone-700 text-amber-400 flex items-center justify-center shadow-lg">
+                          <div className="w-8 h-8 rounded-full bg-stone-900/95 border border-stone-700 text-stone-100 flex items-center justify-center shadow-lg">
                             <ZoomIn className="w-4 h-4" />
                           </div>
                         </div>
@@ -222,7 +222,7 @@ export const CustomerReviewsGallery: React.FC = () => {
                 onClick={() => setActiveIndex(idx)}
                 className={`h-1.5 rounded-full transition-all ${
                   safeActiveIndex === idx
-                    ? 'w-6 bg-amber-500'
+                    ? 'w-6 bg-stone-100'
                     : 'w-2 bg-stone-700 hover:bg-stone-500'
                 }`}
                 aria-label={`الشريحة ${idx + 1}`}

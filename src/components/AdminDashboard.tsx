@@ -54,6 +54,7 @@ import {
   createTemplateInputFromProduct,
   createTemplatePayload
 } from '../utils/productTemplate';
+import { DEFAULT_FIT_OPTIONS, getProductFitOptions } from '../utils/product';
 import { getDoc, doc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import {
@@ -166,6 +167,7 @@ export const AdminDashboard: React.FC = () => {
   const [pDescription, setPDescription] = useState('');
   const [pFabric, setPFabric] = useState('قطن مصري 100% ميلتون تقيل 450 جرام');
   const [pFit, setPFit] = useState('أوفر سايز مريح (Dropped Shoulder)');
+  const [pAvailableFits, setPAvailableFits] = useState<string[]>([...DEFAULT_FIT_OPTIONS]);
   const [pWeightRange, setPWeightRange] = useState('مناسب لوزن 60 حتى 110 كجم');
   const [pCare, setPCare] = useState('غسيل آلي بماء بارد (30 درجة)');
   const [pBadge, setPBadge] = useState('');
@@ -200,6 +202,7 @@ export const AdminDashboard: React.FC = () => {
   const [editDescription, setEditDescription] = useState('');
   const [editFabric, setEditFabric] = useState('');
   const [editFit, setEditFit] = useState('');
+  const [editAvailableFits, setEditAvailableFits] = useState<string[]>([...DEFAULT_FIT_OPTIONS]);
   const [editWeightRange, setEditWeightRange] = useState('');
   const [editCare, setEditCare] = useState('');
   const [editBadge, setEditBadge] = useState('');
@@ -563,6 +566,7 @@ export const AdminDashboard: React.FC = () => {
     setPDescription(values.description);
     setPFabric(values.fabric);
     setPFit(values.fit);
+    setPAvailableFits(values.availableFits.length > 0 ? values.availableFits : [...DEFAULT_FIT_OPTIONS]);
     setPWeightRange(values.weightRange);
     setPCare(values.careInstructions);
     setPBadge(values.badge);
@@ -590,6 +594,7 @@ export const AdminDashboard: React.FC = () => {
         description: pDescription,
         fabric: pFabric,
         fit: pFit,
+        availableFits: pAvailableFits.length > 0 ? pAvailableFits : [...DEFAULT_FIT_OPTIONS],
         weightRange: pWeightRange,
         careInstructions: pCare,
         badge: pBadge,
@@ -616,6 +621,7 @@ export const AdminDashboard: React.FC = () => {
         description: pDescription,
         fabric: pFabric,
         fit: pFit,
+        availableFits: pAvailableFits.length > 0 ? pAvailableFits : [...DEFAULT_FIT_OPTIONS],
         weightRange: pWeightRange,
         careInstructions: pCare,
         badge: pBadge,
@@ -675,6 +681,7 @@ export const AdminDashboard: React.FC = () => {
         description: pDescription.trim(),
         fabric: pFabric.trim(),
         fit: pFit.trim(),
+        availableFits: pAvailableFits.length > 0 ? pAvailableFits : [...DEFAULT_FIT_OPTIONS],
         weightRange: pWeightRange.trim(),
         careInstructions: pCare.trim(),
         sizesStock: finalSizesStock,
@@ -695,6 +702,7 @@ export const AdminDashboard: React.FC = () => {
         setPOriginalPrice('');
         setPBadge('');
         setPComingSoon(false);
+        setPAvailableFits([...DEFAULT_FIT_OPTIONS]);
         setSelectedTemplateId(null);
         setShowAddProduct(false);
       }
@@ -721,6 +729,7 @@ export const AdminDashboard: React.FC = () => {
     setEditDescription(product.description || '');
     setEditFabric(product.fabric || '');
     setEditFit(product.fit || '');
+    setEditAvailableFits(getProductFitOptions(product));
     setEditWeightRange(product.weightRange || '');
     setEditCare(product.careInstructions || '');
     setEditBadge(product.badge || '');
@@ -854,6 +863,7 @@ export const AdminDashboard: React.FC = () => {
         description: editDescription.trim(),
         fabric: editFabric.trim(),
         fit: editFit.trim(),
+        availableFits: editAvailableFits.length > 0 ? editAvailableFits : [...DEFAULT_FIT_OPTIONS],
         weightRange: editWeightRange.trim(),
         careInstructions: editCare.trim(),
         badge: editBadge.trim() || undefined,
@@ -1499,13 +1509,43 @@ export const AdminDashboard: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs text-stone-400 mb-1">القصة</label>
+                  <label className="block text-xs text-stone-400 mb-1">القصة الأساسية</label>
                   <input
                     type="text"
                     value={pFit}
                     onChange={(e) => setPFit(e.target.value)}
                     className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-100"
                   />
+                  <div className="mt-2">
+                    <span className="block text-[11px] text-stone-400 mb-1.5">القصات المتاحة لاختيار العميل:</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {DEFAULT_FIT_OPTIONS.map((fitOption) => {
+                        const isActive = pAvailableFits.includes(fitOption);
+                        return (
+                          <button
+                            key={fitOption}
+                            type="button"
+                            onClick={() => {
+                              setPAvailableFits((prev) => {
+                                if (prev.includes(fitOption)) {
+                                  if (prev.length <= 1) return prev;
+                                  return prev.filter((f) => f !== fitOption);
+                                }
+                                return [...prev, fitOption];
+                              });
+                            }}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                              isActive
+                                ? 'bg-stone-100 text-stone-950 border-stone-100'
+                                : 'bg-stone-950 text-stone-400 border-stone-800 hover:border-stone-600'
+                            }`}
+                          >
+                            {fitOption}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
 
                 {/* Stock & Colors Management in Add Form */}
@@ -3956,13 +3996,43 @@ export const AdminDashboard: React.FC = () => {
 
                 {/* Fit */}
                 <div>
-                  <label className="block text-xs text-stone-300 font-medium mb-1">القصة (Fit)</label>
+                  <label className="block text-xs text-stone-300 font-medium mb-1">القصة الأساسية (Fit)</label>
                   <input
                     type="text"
                     value={editFit}
                     onChange={(e) => setEditFit(e.target.value)}
                     className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-100 focus:outline-none focus:border-amber-500"
                   />
+                  <div className="mt-2">
+                    <span className="block text-[11px] text-stone-400 mb-1.5">القصات المتاحة لاختيار العميل:</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {Array.from(new Set([...DEFAULT_FIT_OPTIONS, ...editAvailableFits])).map((fitOption) => {
+                        const isActive = editAvailableFits.includes(fitOption);
+                        return (
+                          <button
+                            key={fitOption}
+                            type="button"
+                            onClick={() => {
+                              setEditAvailableFits((prev) => {
+                                if (prev.includes(fitOption)) {
+                                  if (prev.length <= 1) return prev;
+                                  return prev.filter((f) => f !== fitOption);
+                                }
+                                return [...prev, fitOption];
+                              });
+                            }}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                              isActive
+                                ? 'bg-stone-100 text-stone-950 border-stone-100'
+                                : 'bg-stone-950 text-stone-400 border-stone-800 hover:border-stone-600'
+                            }`}
+                          >
+                            {fitOption}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
 
                 {/* Weight Range */}

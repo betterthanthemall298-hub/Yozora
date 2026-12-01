@@ -393,4 +393,113 @@ test('resolveOrderItemDetails falls back to catalog product images/color and get
   assert.equal(breakdown.fullLocation, 'القاهرة — المعادي');
 });
 
+test('getProductFitOptions, getDefaultFit, and formatCompactFitLabel handle custom & legacy fits cleanly', async () => {
+  const {
+    DEFAULT_FIT_OPTIONS,
+    getProductFitOptions,
+    getDefaultFit,
+    formatCompactFitLabel
+  } = await import('./product');
+
+  // Legacy product with single oversized fit gets non-duplicate standard options
+  const legacyOptions = getProductFitOptions({ fit: 'أوفر سايز مريح (Dropped Shoulder)' });
+  assert.equal(legacyOptions[0], 'أوفر سايز مريح (Dropped Shoulder)');
+  assert.equal(legacyOptions.length, 3);
+  assert.ok(legacyOptions.includes('بوكس فيت (Boxfit)'));
+  assert.ok(legacyOptions.includes('ريجيولار فيت (Regular)'));
+  assert.equal(getDefaultFit({ fit: 'أوفر سايز مريح (Dropped Shoulder)' }), 'أوفر سايز مريح (Dropped Shoulder)');
+
+  // Product with custom availableFits respects exact list without duplicates
+  const customOptions = getProductFitOptions({
+    fit: 'Oversized',
+    availableFits: ['بوكس فيت (Boxfit)', 'أوفر سايز (Oversized)', 'بوكس فيت (Boxfit)']
+  });
+  assert.deepEqual(customOptions, ['بوكس فيت (Boxfit)', 'أوفر سايز (Oversized)']);
+  assert.equal(getDefaultFit({ availableFits: ['بوكس فيت (Boxfit)'] }), 'بوكس فيت (Boxfit)');
+
+  // Empty/null fallback
+  assert.deepEqual(getProductFitOptions(null), [...DEFAULT_FIT_OPTIONS]);
+  assert.equal(getDefaultFit(undefined), DEFAULT_FIT_OPTIONS[0]);
+
+  // Compact labels
+  assert.equal(formatCompactFitLabel('أوفر سايز (Oversized)'), 'أوفر سايز');
+  assert.equal(formatCompactFitLabel('بوكس فيت (Boxfit)'), 'بوكس فيت');
+  assert.equal(formatCompactFitLabel('ريجيولار فيت (Regular)'), 'ريجيولار');
+});
+
+test('buildCheckoutWhatsAppMessage includes selected fit and resolveOrderItemDetails preserves fit', async () => {
+  const { buildCheckoutWhatsAppMessage } = await import('./whatsapp');
+  const { resolveOrderItemDetails } = await import('./orderCard');
+
+  const msg = buildCheckoutWhatsAppMessage({
+    storeName: 'Yozora',
+    orderNumber: '1088',
+    customerName: 'سيف الدين',
+    phone: '01099887766',
+    governorate: 'الإسكندرية',
+    center: 'سموحة',
+    address: 'شارع فوزي معاذ',
+    items: [
+      {
+        productName: 'هودي التنين الأسود',
+        size: 'L',
+        colorName: 'أسود',
+        fit: 'بوكس فيت (Boxfit)',
+        quantity: 1,
+        price: 920
+      }
+    ],
+    subtotal: 920,
+    shippingCost: 60,
+    discount: 0,
+    total: 980
+  });
+
+  assert.ok(msg.includes('القصة: بوكس فيت (Boxfit)'));
+
+  const resolvedWithOrderFit = resolveOrderItemDetails(
+    {
+      productId: 'p-fit',
+      productName: 'هودي التنين الأسود',
+      image: '',
+      size: 'L',
+      fit: 'بوكس فيت (Boxfit)',
+      price: 920,
+      quantity: 1
+    },
+    []
+  );
+  assert.equal(resolvedWithOrderFit.fit, 'بوكس فيت (Boxfit)');
+
+  const resolvedFallbackFit = resolveOrderItemDetails(
+    {
+      productId: 'p-fit-2',
+      productName: 'هودي كلاسيك',
+      image: '',
+      size: 'M',
+      price: 800,
+      quantity: 1
+    },
+    [
+      {
+        id: 'p-fit-2',
+        name: 'هودي كلاسيك',
+        subtitle: '',
+        category: 'basic',
+        price: 800,
+        description: '',
+        fit: 'ريجيولار فيت (Regular)',
+        sizesStock: { M: 5, L: 5, XL: 5, '2XL': 5 },
+        colors: [],
+        images: [],
+        isFeatured: false,
+        rating: 5,
+        reviewsCount: 0
+      }
+    ]
+  );
+  assert.equal(resolvedFallbackFit.fit, 'ريجيولار فيت (Regular)');
+});
+
+
 

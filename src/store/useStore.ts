@@ -51,7 +51,7 @@ import {
   SAMPLE_HOODIE_TEMPLATE,
   INITIAL_SECTIONS
 } from '../data/initialData';
-import { getColorSizeStock } from '../utils/product';
+import { getColorSizeStock, getDefaultFit } from '../utils/product';
 import { normalizeProductTemplate } from '../utils/productTemplate';
 
 export function normalizeGovName(name: unknown): string {
@@ -145,7 +145,8 @@ export interface StoreState {
     size: HoodieSize,
     colorName?: string,
     colorHex?: string,
-    quantity?: number
+    quantity?: number,
+    selectedFit?: string
   ) => void;
   updateCartQuantity: (itemId: string, quantity: number) => void;
   removeFromCart: (itemId: string) => void;
@@ -746,7 +747,7 @@ let state: StoreState = {
 
   // Cart
   cart: localDeviceData.cart,
-  addToCart: (product, size, colorName, colorHex, quantity = 1) => {
+  addToCart: (product, size, colorName, colorHex, quantity = 1, selectedFit) => {
     if (product?.comingSoon === true) {
       state.addToast({ type: 'info', title: 'المنتج قريباً', description: `"${product.name}" سيتوفر قريباً.` });
       return;
@@ -754,6 +755,7 @@ let state: StoreState = {
     const defaultColor = product.colors && product.colors.length > 0 ? product.colors[0] : undefined;
     const finalColorName = colorName || defaultColor?.name;
     const finalColorHex = colorHex || defaultColor?.hex;
+    const finalFit = (selectedFit || getDefaultFit(product) || '').trim();
 
     const availableStock = getColorSizeStock(product, finalColorName, size);
     if (availableStock <= 0) {
@@ -765,7 +767,7 @@ let state: StoreState = {
       return;
     }
 
-    const cartItemId = `${product.id}-${size}-${finalColorName || 'default'}`;
+    const cartItemId = `${product.id}-${size}-${finalColorName || 'default'}-${finalFit || 'default'}`;
     const existingIndex = state.cart.findIndex((item) => item.id === cartItemId);
 
     if (existingIndex > -1) {
@@ -774,7 +776,7 @@ let state: StoreState = {
         state.addToast({
           type: 'error',
           title: 'الكمية المطلوبة غير متوفرة',
-          description: `الكمية المتاحة (${availableStock} قطع)، ولديك بالفعل ${currentInCart} في السلة`
+          description: 'الكمية الإضافية المطلوبة غير متوفرة حالياً، يرجى تقليل الكمية.'
         });
         return;
       }
@@ -791,7 +793,7 @@ let state: StoreState = {
         state.addToast({
           type: 'error',
           title: 'الكمية المطلوبة غير متوفرة',
-          description: `الكمية المتاحة (${availableStock} قطع)`
+          description: 'الكمية المطلوبة غير متوفرة حالياً، يرجى اختيار كمية أقل.'
         });
         return;
       }
@@ -800,6 +802,7 @@ let state: StoreState = {
         productId: product.id,
         product,
         size,
+        selectedFit: finalFit,
         colorName: finalColorName,
         colorHex: finalColorHex,
         quantity,
@@ -813,7 +816,7 @@ let state: StoreState = {
     state.addToast({
       type: 'success',
       title: 'تمت الإضافة إلى السلة بنجاح',
-      description: `${product.name} (مقاس ${size}${finalColorName ? ` - ${finalColorName}` : ''})`
+      description: `${product.name} (مقاس ${size}${finalFit ? ` - ${finalFit}` : ''}${finalColorName ? ` - ${finalColorName}` : ''})`
     });
 
     trackAddToCart({
@@ -834,7 +837,7 @@ let state: StoreState = {
         state.addToast({
           type: 'error',
           title: 'الكمية غير متاحة',
-          description: `أقصى كمية متوفرة هي ${maxAvailable} قطع`
+          description: 'وصلت إلى الحد الأقصى المتاح حالياً لهذه القطعة.'
         });
         quantity = maxAvailable;
       }
@@ -1120,6 +1123,7 @@ let state: StoreState = {
       items: (orderData.items || []).map((it) => ({
         productId: it.productId,
         size: it.size,
+        fit: it.fit,
         quantity: it.quantity,
         colorName: it.colorName
       }))

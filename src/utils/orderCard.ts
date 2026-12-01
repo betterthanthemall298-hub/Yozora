@@ -7,6 +7,7 @@ export interface ResolvedOrderItemDetails {
   image: string;
   images: string[];
   size: OrderItem['size'];
+  fit: string;
   colorName: string;
   colorHex: string;
   quantity: number;
@@ -53,6 +54,7 @@ export function resolveOrderItemDetails(
     image: images[0] || '',
     images,
     size: item.size,
+    fit: (item.fit || matchingProduct?.fit || '').trim(),
     colorName: item.colorName || matchingProduct?.colors?.[0]?.name || '',
     colorHex: item.colorHex || matchingProduct?.colors?.[0]?.hex || '#171717',
     quantity,

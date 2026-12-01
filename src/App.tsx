@@ -237,7 +237,7 @@ export default function App() {
   ]);
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-stone-950 text-stone-100 selection:bg-amber-500 selection:text-black font-['Cairo',sans-serif]">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-stone-950 text-stone-100 selection:bg-stone-200 selection:text-black font-['Cairo',sans-serif]">
       {/* Universal Floating Modals & Alerts */}
       <ToastContainer />
       <ShopifyOrderBanner />
@@ -292,7 +292,7 @@ export default function App() {
           <React.Suspense
             fallback={
               <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-stone-500 text-sm py-20">
-                <div className="w-8 h-8 rounded-full border-2 border-stone-800 border-t-amber-400 animate-spin" />
+                <div className="w-8 h-8 rounded-full border-2 border-stone-800 border-t-stone-300 animate-spin" />
                 <span>جاري تحميل لوحة التحكم...</span>
               </div>
             }

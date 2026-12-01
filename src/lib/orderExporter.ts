@@ -68,7 +68,7 @@ export function exportOrdersToCSV(orders: Order[], customFileName?: string) {
     const itemsDescription = orderItems
       .map(
         (it) =>
-          `${it.productName}${it.subtitle ? ` (${it.subtitle})` : ''} [المقاس: ${it.size}${it.colorName ? ` - اللون: ${it.colorName}` : ''}] × ${it.quantity || 1} (${(it.price || 0) * (it.quantity || 1)} ج.م)`
+          `${it.productName}${it.subtitle ? ` (${it.subtitle})` : ''} [المقاس: ${it.size}${it.fit ? ` - القصة: ${it.fit}` : ''}${it.colorName ? ` - اللون: ${it.colorName}` : ''}] × ${it.quantity || 1} (${(it.price || 0) * (it.quantity || 1)} ج.م)`
       )
       .join(' | ');
 

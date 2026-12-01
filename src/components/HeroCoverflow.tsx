@@ -83,7 +83,7 @@ export const HeroCoverflow: React.FC = () => {
       onTouchEnd={handleTouchEnd}
     >
       {/* Ambient background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-amber-600/5 blur-[140px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-stone-700/10 blur-[140px] rounded-full pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         {/* Simple Centered Heading as requested */}
@@ -175,7 +175,7 @@ export const HeroCoverflow: React.FC = () => {
                   }}
                   className={`absolute w-[210px] sm:w-[325px] md:w-[370px] aspect-[4/5] rounded-2xl overflow-hidden bg-stone-900 border cursor-pointer group shadow-2xl ${
                     isCenter
-                      ? 'border-amber-500/60 shadow-black/90 ring-2 ring-amber-500/30'
+                      ? 'border-stone-400/70 shadow-black/90 ring-1 ring-white/20'
                       : 'border-stone-800 shadow-black/60'
                   }`}
                 >
@@ -201,7 +201,7 @@ export const HeroCoverflow: React.FC = () => {
                   {/* Subtle click cue on center card hover */}
                   {isCenter && (
                     <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-4 pointer-events-none">
-                      <span className="px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/10 text-[11px] font-bold text-amber-300">
+                      <span className="px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/10 text-[11px] font-bold text-stone-100">
                         عرض التفاصيل
                       </span>
                     </div>
@@ -222,7 +222,7 @@ export const HeroCoverflow: React.FC = () => {
               onClick={() => setActiveIndex(idx)}
               className={`h-1.5 rounded-full transition-all ${
                 safeActiveIndex === idx
-                  ? 'w-6 bg-amber-500'
+                  ? 'w-6 bg-stone-100'
                   : 'w-2 bg-stone-700 hover:bg-stone-500'
               }`}
               aria-label={`الشريحة ${idx + 1}`}

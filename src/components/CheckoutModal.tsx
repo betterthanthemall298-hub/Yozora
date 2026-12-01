@@ -15,6 +15,7 @@ import {
 import { OrderItem } from '../types';
 import { playPurchaseSuccessSound, triggerSuccessVibration } from '../utils/soundEffects';
 import { buildWhatsAppUrl, buildCheckoutWhatsAppMessage } from '../utils/whatsapp';
+import { getDefaultFit } from '../utils/product';
 
 export const CheckoutModal: React.FC = () => {
   const {
@@ -129,6 +130,7 @@ export const CheckoutModal: React.FC = () => {
           subtitle: item.product.subtitle || '',
           image: isValidUrl ? firstImg : '',
           size: item.size,
+          fit: item.selectedFit || getDefaultFit(item.product),
           colorName: item.colorName,
           colorHex: item.colorHex,
           price: item.product.price,
@@ -233,8 +235,6 @@ export const CheckoutModal: React.FC = () => {
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-2xl bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col relative"
       >
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-600 via-amber-500 to-amber-700" />
-
         {/* Modal Header */}
         <div className="p-4 sm:p-5 border-b border-stone-800 flex items-center justify-between bg-stone-950/60">
           <div>
@@ -437,18 +437,18 @@ export const CheckoutModal: React.FC = () => {
               </div>
               <div className="flex justify-between items-baseline text-stone-100 text-base font-black border-t border-stone-800 pt-2">
                 <span>الإجمالي النهائي:</span>
-                <span className="text-amber-400 font-mono text-lg">{grandTotal} ج.م</span>
+                <span className="text-stone-100 font-mono text-lg">{grandTotal} ج.م</span>
               </div>
             </div>
 
             {/* Trust Badges */}
             <div className="flex items-center justify-between text-[11px] text-stone-400 bg-stone-950/40 p-3 rounded-xl border border-stone-800/60">
               <div className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-amber-500" />
+                <ShieldCheck className="w-4 h-4 text-stone-300" />
                 <span>ضمان الجودة والخامة الأصلية</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Truck className="w-4 h-4 text-amber-500" />
+                <Truck className="w-4 h-4 text-stone-300" />
                 <span>شحن وتوصيل لكافة المحافظات</span>
               </div>
             </div>
@@ -469,7 +469,7 @@ export const CheckoutModal: React.FC = () => {
               id="submit-order-btn"
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 disabled:opacity-50 text-black font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-amber-950/50"
+              className="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 disabled:opacity-50 text-black font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-black/40"
             >
               {isSubmitting ? (
                 <>

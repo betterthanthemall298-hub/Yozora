@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import { useStore } from '../store/useStore';
-import { isComingSoon, getColorSizeStock, getTotalStock } from '../utils/product';
+import {
+  isComingSoon,
+  getColorSizeStock,
+  getTotalStock,
+  getProductFitOptions,
+  getDefaultFit
+} from '../utils/product';
 import { HoodieSize } from '../types';
 import {
   ArrowRight,
@@ -8,7 +14,8 @@ import {
   Check,
   Package,
   Palette,
-  Tag
+  Tag,
+  Scissors
 } from 'lucide-react';
 import { ProductCard } from './ProductCard';
 
@@ -27,6 +34,7 @@ export const ProductDetailPage: React.FC = () => {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState<HoodieSize>('L');
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
+  const [selectedFit, setSelectedFit] = useState<string>(() => getDefaultFit(product));
   const [quantity, setQuantity] = useState(1);
 
   const sizes: HoodieSize[] = ['M', 'L', 'XL', '2XL'];
@@ -37,6 +45,7 @@ export const ProductDetailPage: React.FC = () => {
     setActiveImageIndex(0);
     setSelectedColorIndex(0);
     setQuantity(1);
+    setSelectedFit(getDefaultFit(product));
     const defaultColor = product.colors?.[0]?.name;
     const firstAvail = sizes.find((sz) => getColorSizeStock(product, defaultColor, sz) > 0) || 'L';
     setSelectedSize(firstAvail);
@@ -58,6 +67,7 @@ export const ProductDetailPage: React.FC = () => {
   }
 
   const colors = product.colors || [];
+  const fitOptions = getProductFitOptions(product);
   const currentColor = colors[selectedColorIndex] || colors[0];
   const totalStock = getTotalStock(product);
   const isAllOutOfStock = totalStock <= 0;
@@ -72,7 +82,8 @@ export const ProductDetailPage: React.FC = () => {
       selectedSize,
       currentColor?.name,
       currentColor?.hex,
-      quantity
+      quantity,
+      selectedFit
     );
   };
 
@@ -83,7 +94,8 @@ export const ProductDetailPage: React.FC = () => {
       selectedSize,
       currentColor?.name,
       currentColor?.hex,
-      quantity
+      quantity,
+      selectedFit
     );
     setIsCheckoutOpen(true);
   };
@@ -108,14 +120,14 @@ export const ProductDetailPage: React.FC = () => {
           }}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-800 text-stone-300 hover:text-white text-xs font-bold transition-all shadow-sm group"
         >
-          <ArrowRight className="w-4 h-4 text-amber-400 group-hover:translate-x-0.5 transition-transform" />
+          <ArrowRight className="w-4 h-4 text-stone-300 group-hover:translate-x-0.5 transition-transform" />
           <span>العودة للتسوق</span>
         </button>
         <div className="hidden sm:flex items-center gap-2 text-xs text-stone-500">
           <button
             type="button"
             onClick={() => setActiveView('home')}
-            className="hover:text-amber-400"
+            className="hover:text-stone-200 transition-colors"
           >
             الرئيسية
           </button>
@@ -126,7 +138,7 @@ export const ProductDetailPage: React.FC = () => {
 
       {/* Main Product Showcase Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start mb-16">
-        {/* Gallery Column (6 cols) - Encased in a beautiful organized Card */}
+        {/* Gallery Column (6 cols) */}
         <div className="lg:col-span-6">
           <div className="bg-stone-900/60 border border-stone-800/90 rounded-3xl p-4 sm:p-5 shadow-2xl backdrop-blur-sm space-y-4">
             {/* Main Large Image Container */}
@@ -146,7 +158,7 @@ export const ProductDetailPage: React.FC = () => {
                 </div>
               )}
               {product.badge && (
-                <div className="absolute top-4 right-4 px-3.5 py-1.5 rounded-xl bg-amber-500 text-black text-xs font-black shadow-lg">
+                <div className="absolute top-4 right-4 px-3.5 py-1.5 rounded-xl bg-stone-950/90 border border-stone-700 text-stone-100 text-xs font-bold shadow-lg backdrop-blur-sm">
                   {product.badge}
                 </div>
               )}
@@ -167,7 +179,7 @@ export const ProductDetailPage: React.FC = () => {
                       onClick={() => setActiveImageIndex(idx)}
                       className={`relative w-20 h-24 rounded-xl overflow-hidden border-2 transition-all shrink-0 bg-stone-950 ${
                         activeImageIndex === idx
-                          ? 'border-amber-500 shadow-md shadow-amber-950/50 scale-105 ring-2 ring-amber-500/30'
+                          ? 'border-stone-200 shadow-md shadow-black/60 scale-105 ring-2 ring-white/20'
                           : 'border-stone-800 opacity-60 hover:opacity-100 hover:border-stone-700'
                       }`}
                     >
@@ -187,18 +199,18 @@ export const ProductDetailPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Product Details & Purchase Controls (6 cols) - Organized in Neat Distinct Boxes */}
+        {/* Product Details & Purchase Controls (6 cols) */}
         <div className="lg:col-span-6 space-y-4 sm:space-y-5">
           {/* Box 1: Product Information & Pricing Card */}
           <div className="bg-stone-900/60 border border-stone-800/90 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <span className="inline-block px-2.5 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-block px-2.5 py-0.5 rounded-lg bg-stone-800/90 border border-stone-700 text-stone-200 text-xs font-bold">
                   {product.subtitle || 'قطن مصري 100%'}
                 </span>
-                {product.fit && (
-                  <span className="inline-block px-2.5 py-0.5 rounded-lg bg-stone-800/80 text-stone-300 text-xs font-medium">
-                    {product.fit}
+                {selectedFit && (
+                  <span className="inline-block px-2.5 py-0.5 rounded-lg bg-stone-800/80 border border-stone-700/60 text-stone-300 text-xs font-medium">
+                    {selectedFit}
                   </span>
                 )}
               </div>
@@ -212,8 +224,8 @@ export const ProductDetailPage: React.FC = () => {
               <div className="space-y-0.5">
                 <span className="text-[11px] text-stone-400 block">السعر النهائي:</span>
                 <div className="flex items-baseline gap-3">
-                  <span className="text-3xl font-black text-amber-400">
-                    <span className="font-mono">{product.price}</span> ج.م
+                  <span className="text-3xl font-black text-stone-100">
+                    <span className="font-mono">{product.price}</span> <span className="text-lg font-bold text-stone-300">ج.م</span>
                   </span>
                   {product.originalPrice != null && product.originalPrice > product.price && (
                     <span className="text-sm font-bold text-stone-500 line-through">
@@ -242,10 +254,10 @@ export const ProductDetailPage: React.FC = () => {
             <div className="bg-stone-900/60 border border-stone-800/90 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-stone-200 font-bold flex items-center gap-2">
-                  <Palette className="w-4 h-4 text-amber-400" />
+                  <Palette className="w-4 h-4 text-stone-300" />
                   <span>اللون المختار:</span>
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold text-xs">
+                <span className="px-2.5 py-1 rounded-lg bg-stone-800 border border-stone-700 text-stone-100 font-bold text-xs">
                   {currentColor?.name}
                 </span>
               </div>
@@ -266,7 +278,7 @@ export const ProductDetailPage: React.FC = () => {
                       }}
                       className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border transition-all text-right ${
                         isSelected
-                          ? 'bg-stone-800 border-amber-500 shadow-md shadow-amber-950/40 ring-1 ring-amber-500/40'
+                          ? 'bg-stone-800 border-stone-200 shadow-md shadow-black/40 ring-1 ring-white/20'
                           : 'bg-stone-950/80 border-stone-800 hover:border-stone-700 text-stone-300'
                       }`}
                     >
@@ -275,7 +287,44 @@ export const ProductDetailPage: React.FC = () => {
                         style={{ backgroundColor: clr.hex }}
                       />
                       <span className="text-xs font-bold text-stone-200 truncate flex-1">{clr.name}</span>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                      {isSelected && <Check className="w-3.5 h-3.5 text-stone-100 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Box 2.5: Fit Selection Card */}
+          {fitOptions.length > 0 && (
+            <div id="product-fit-selector-card" className="bg-stone-900/60 border border-stone-800/90 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-stone-200 font-bold flex items-center gap-2 shrink-0">
+                  <Scissors className="w-4 h-4 text-stone-300" />
+                  <span>اختر القصة:</span>
+                </span>
+                <span className="px-2.5 py-1 rounded-lg bg-stone-800 border border-stone-700 text-stone-100 font-bold text-xs truncate">
+                  {selectedFit}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {fitOptions.map((fitOption, idx) => {
+                  const isSelected = selectedFit === fitOption;
+                  return (
+                    <button
+                      key={`detail-fit-${idx}`}
+                      id={`product-detail-fit-${idx}`}
+                      type="button"
+                      onClick={() => setSelectedFit(fitOption)}
+                      aria-pressed={isSelected}
+                      className={`px-3 py-2.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-between gap-2 ${
+                        isSelected
+                          ? 'bg-stone-100 text-black border-white shadow-md scale-[1.01]'
+                          : 'bg-stone-950/80 border-stone-800 text-stone-300 hover:border-stone-600 hover:bg-stone-800/60'
+                      }`}
+                    >
+                      <span className="truncate">{fitOption}</span>
+                      {isSelected && <Check className="w-3.5 h-3.5 text-black shrink-0" />}
                     </button>
                   );
                 })}
@@ -287,10 +336,10 @@ export const ProductDetailPage: React.FC = () => {
           <div className="bg-stone-900/60 border border-stone-800/90 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3.5">
             <div className="flex items-center justify-between text-xs">
               <span className="text-stone-200 font-bold flex items-center gap-2">
-                <Tag className="w-4 h-4 text-amber-400" />
+                <Tag className="w-4 h-4 text-stone-300" />
                 <span>اختر المقاس:</span>
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold text-xs">
+              <span className="px-2.5 py-1 rounded-lg bg-stone-800 border border-stone-700 text-stone-100 font-bold text-xs">
                 المقاس المختار: {selectedSize} {currentColor?.name ? `(${currentColor.name})` : ''}
               </span>
             </div>
@@ -309,9 +358,9 @@ export const ProductDetailPage: React.FC = () => {
                     onClick={() => setSelectedSize(sz)}
                     className={`py-3 px-2 rounded-xl text-xs font-bold border transition-all flex flex-col items-center justify-center gap-1 ${
                       isSelected
-                        ? 'bg-amber-500 text-black border-amber-400 shadow-lg shadow-amber-950/50 scale-[1.02]'
+                        ? 'bg-stone-100 text-black border-white shadow-lg scale-[1.02]'
                         : isAvailable
-                        ? 'bg-stone-950/80 border-stone-800 text-stone-300 hover:border-stone-700 hover:bg-stone-800/60'
+                        ? 'bg-stone-950/80 border-stone-800 text-stone-300 hover:border-stone-600 hover:bg-stone-800/60'
                         : 'bg-stone-950/40 border-stone-900 text-stone-600 line-through cursor-not-allowed opacity-60'
                     }`}
                   >
@@ -322,23 +371,17 @@ export const ProductDetailPage: React.FC = () => {
                           ? 'text-black/80 font-bold'
                           : !isAvailable
                           ? 'text-stone-600'
-                          : stock < 5
-                          ? 'text-amber-400'
                           : 'text-stone-400'
                       }`}
                     >
-                      {!isAvailable
-                        ? 'نفد'
-                        : stock < 5
-                        ? `متبقي ${stock}`
-                        : 'متوفر'}
+                      {!isAvailable ? 'نفد' : 'متوفر'}
                     </span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Low stock or Out of Stock Alert Box */}
+            {/* Out of Stock Alert Box Only (No stock numbers exposed) */}
             {isAllOutOfStock ? (
               <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
@@ -349,16 +392,11 @@ export const ProductDetailPage: React.FC = () => {
                 <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
                 <span>المقاس المختار ({selectedSize}) غير متوفر حالياً في هذا اللون ({currentColor?.name || 'المحدد'}).</span>
               </div>
-            ) : currentStock > 0 && currentStock < 5 ? (
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs">
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0" />
-                <span>متبقي فقط <strong className="font-mono font-bold text-amber-200">{currentStock} قطع</strong> من مقاس ({selectedSize}) في لون ({currentColor?.name})!</span>
-              </div>
             ) : null}
           </div>
 
           {/* Box 4: Quantity Selection & Order Action Card */}
-          <div className="bg-stone-900/80 border-2 border-amber-500/30 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4 ring-1 ring-amber-500/10">
+          <div className="bg-stone-900/80 border border-stone-700/80 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
             {/* Quantity Stepper Row */}
             <div className="flex items-center justify-between pb-3 border-b border-stone-800/80">
               <span className="text-xs font-bold text-stone-200">الكمية المطلوبة:</span>
@@ -388,7 +426,7 @@ export const ProductDetailPage: React.FC = () => {
 
                 <div className="text-left font-mono">
                   <span className="text-[11px] text-stone-400 block leading-tight">المجموع:</span>
-                  <span className="text-sm font-black text-amber-400">{subtotal.toLocaleString()} ج.م</span>
+                  <span className="text-sm font-black text-stone-100">{subtotal.toLocaleString()} ج.م</span>
                 </div>
               </div>
             </div>
@@ -406,7 +444,7 @@ export const ProductDetailPage: React.FC = () => {
                     ? 'bg-stone-800 text-stone-500 border border-stone-700/50 cursor-not-allowed'
                     : isCurrentOutOfStock
                     ? 'bg-stone-800 text-stone-500 border border-stone-700/50 cursor-not-allowed'
-                    : 'bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-black shadow-amber-950/40 hover:scale-[1.01]'
+                    : 'bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-black shadow-black/40 hover:scale-[1.01]'
                 }`}
               >
                 <ShoppingBag className="w-5 h-5" />
@@ -427,7 +465,7 @@ export const ProductDetailPage: React.FC = () => {
                   onClick={handleBuyNow}
                   className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-stone-950 hover:bg-stone-800 border border-stone-700 text-stone-200 hover:text-white flex items-center justify-center gap-2 transition-all"
                 >
-                  <Package className="w-4 h-4 text-amber-400" />
+                  <Package className="w-4 h-4 text-stone-300" />
                   <span>شراء سريع ومباشر الآن</span>
                 </button>
               )}
@@ -453,7 +491,7 @@ export const ProductDetailPage: React.FC = () => {
               setActiveView('catalog');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="text-xs font-bold text-amber-400 hover:underline"
+            className="text-xs font-bold text-stone-300 hover:text-white hover:underline transition-colors"
           >
             مشاهدة كل التشكيلة
           </button>

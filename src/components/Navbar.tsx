@@ -36,7 +36,7 @@ export const Navbar: React.FC = () => {
       {/* Top Announcement Bar - Calm, luxurious dark stone with amber highlight, NOT garish */}
       <div className="bg-stone-900/90 text-stone-300 border-b border-stone-800/60 py-1.5 px-4 text-center text-xs font-medium">
         <div className="max-w-7xl mx-auto flex items-center justify-center gap-2">
-          <span className="text-amber-400 font-bold">{settings.storeName || 'Yozora'}</span>
+          <span className="text-stone-100 font-bold">{settings.storeName || 'Yozora'}</span>
           <span className="text-stone-600">|</span>
           <span className="truncate">{settings.announcementText}</span>
         </div>
@@ -51,7 +51,7 @@ export const Navbar: React.FC = () => {
             type="button"
             onClick={() => handleNavClick('home')}
             aria-label={`العودة إلى الرئيسية - ${settings.storeName || 'Yozora'}`}
-            className="flex items-center gap-3 cursor-pointer select-none shrink-0 text-right focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-xl"
+            className="flex items-center gap-3 cursor-pointer select-none shrink-0 text-right focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-500 rounded-xl"
           >
             {settings.brandLogo ? (
               <div className="h-10 sm:h-11 flex items-center justify-center">
@@ -62,8 +62,8 @@ export const Navbar: React.FC = () => {
                 />
               </div>
             ) : (
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-stone-800 to-stone-900 border border-amber-600/40 flex items-center justify-center shadow-lg shadow-black/60">
-                <span className="font-serif font-black text-amber-400 text-xl tracking-tighter">{storeInitial}</span>
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-stone-800 to-stone-900 border border-stone-700 flex items-center justify-center shadow-lg shadow-black/60">
+                <span className="font-serif font-black text-amber-300 text-xl tracking-tighter">{storeInitial}</span>
               </div>
             )}
             <div>
@@ -81,7 +81,7 @@ export const Navbar: React.FC = () => {
               onClick={() => handleNavClick('home')}
               className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
                 activeView === 'home'
-                  ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+                  ? 'bg-stone-800/90 text-white border border-stone-700'
                   : 'text-stone-300 hover:text-white hover:bg-stone-900'
               }`}
             >
@@ -93,7 +93,7 @@ export const Navbar: React.FC = () => {
               onClick={() => handleNavClick('catalog')}
               className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
                 activeView === 'catalog'
-                  ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+                  ? 'bg-stone-800/90 text-white border border-stone-700'
                   : 'text-stone-300 hover:text-white hover:bg-stone-900'
               }`}
             >
@@ -105,7 +105,7 @@ export const Navbar: React.FC = () => {
               onClick={() => handleNavClick('tracking')}
               className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 ${
                 activeView === 'tracking'
-                  ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+                  ? 'bg-stone-800/90 text-white border border-stone-700'
                   : 'text-stone-300 hover:text-white hover:bg-stone-900'
               }`}
             >
@@ -118,11 +118,11 @@ export const Navbar: React.FC = () => {
               onClick={() => handleNavClick('reviews')}
               className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 ${
                 activeView === 'reviews'
-                  ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+                  ? 'bg-stone-800/90 text-white border border-stone-700'
                   : 'text-stone-300 hover:text-white hover:bg-stone-900'
               }`}
             >
-              <MessageCircle className="w-4 h-4 text-amber-400" />
+              <MessageCircle className="w-4 h-4 text-stone-300" />
               <span>آراء العملاء</span>
             </button>
           </nav>
@@ -140,7 +140,7 @@ export const Navbar: React.FC = () => {
                   setSearchQuery(e.target.value);
                   if (activeView !== 'catalog') setActiveView('catalog');
                 }}
-                className="w-full bg-stone-900/90 border border-stone-800 rounded-xl px-3.5 py-2 pl-9 text-xs text-stone-200 placeholder-stone-500 focus:outline-none focus:border-amber-500 transition-colors"
+                className="w-full bg-stone-900/90 border border-stone-800 rounded-xl px-3.5 py-2 pl-9 text-xs text-stone-200 placeholder-stone-500 focus:outline-none focus:border-stone-500 transition-colors"
               />
               {searchQuery ? (
                 <button
@@ -167,16 +167,16 @@ export const Navbar: React.FC = () => {
               onClick={() => handleNavClick('cart')}
               className={`relative p-2.5 rounded-xl border transition-all flex items-center gap-2 ${
                 activeView === 'cart'
-                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
-                  : 'bg-stone-900 border-stone-800 text-stone-300 hover:text-amber-400 hover:border-amber-700/60'
+                  ? 'bg-stone-800 border-stone-600 text-white'
+                  : 'bg-stone-900 border-stone-800 text-stone-300 hover:text-white hover:border-stone-600'
               }`}
               title="السلة"
               aria-label={`سلة المشتريات${cartCount > 0 ? ` (${cartCount})` : ''}`}
             >
-              <ShoppingBag className="w-5 h-5 text-amber-400" />
+              <ShoppingBag className="w-5 h-5 text-stone-200" />
               <span className="hidden sm:inline text-xs font-bold text-stone-200">السلة</span>
               {cartCount > 0 && (
-                <span className="w-5 h-5 rounded-full bg-amber-500 text-black text-[11px] font-extrabold flex items-center justify-center shadow-md tabular-nums">
+                <span className="w-5 h-5 rounded-full bg-stone-100 text-stone-950 text-[11px] font-extrabold flex items-center justify-center shadow-md tabular-nums">
                   {cartCount}
                 </span>
               )}
@@ -189,7 +189,7 @@ export const Navbar: React.FC = () => {
               onClick={() => handleNavClick('admin')}
               className={`p-2.5 rounded-xl border transition-all flex items-center gap-1.5 text-xs font-medium ${
                 activeView === 'admin'
-                  ? 'bg-amber-950/40 border-amber-600/60 text-amber-300'
+                  ? 'bg-stone-800 border-stone-600 text-white'
                   : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200 hover:border-stone-700'
               }`}
               title="لوحة الإدارة"
@@ -226,7 +226,7 @@ export const Navbar: React.FC = () => {
                 setSearchQuery(e.target.value);
                 if (activeView !== 'catalog') setActiveView('catalog');
               }}
-              className="w-full bg-stone-900/90 border border-stone-800 rounded-xl px-3 py-2 pl-9 text-xs text-stone-200 placeholder-stone-500 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-900/90 border border-stone-800 rounded-xl px-3 py-2 pl-9 text-xs text-stone-200 placeholder-stone-500 focus:outline-none focus:border-stone-500"
             />
             {searchQuery ? (
               <button
@@ -250,7 +250,7 @@ export const Navbar: React.FC = () => {
               type="button"
               onClick={() => handleNavClick('home')}
               className={`w-full text-right px-4 py-2.5 rounded-xl text-xs font-semibold ${
-                activeView === 'home' ? 'bg-amber-500/10 text-amber-400' : 'text-stone-300 hover:bg-stone-900'
+                activeView === 'home' ? 'bg-stone-800 text-white' : 'text-stone-300 hover:bg-stone-900'
               }`}
             >
               الرئيسية
@@ -259,7 +259,7 @@ export const Navbar: React.FC = () => {
               type="button"
               onClick={() => handleNavClick('catalog')}
               className={`w-full text-right px-4 py-2.5 rounded-xl text-xs font-semibold ${
-                activeView === 'catalog' ? 'bg-amber-500/10 text-amber-400' : 'text-stone-300 hover:bg-stone-900'
+                activeView === 'catalog' ? 'bg-stone-800 text-white' : 'text-stone-300 hover:bg-stone-900'
               }`}
             >
               التشكيلة الكاملة
@@ -268,7 +268,7 @@ export const Navbar: React.FC = () => {
               type="button"
               onClick={() => handleNavClick('tracking')}
               className={`w-full text-right px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between ${
-                activeView === 'tracking' ? 'bg-amber-500/10 text-amber-400' : 'text-stone-300 hover:bg-stone-900'
+                activeView === 'tracking' ? 'bg-stone-800 text-white' : 'text-stone-300 hover:bg-stone-900'
               }`}
             >
               <span>تتبع طلبك</span>
@@ -278,27 +278,27 @@ export const Navbar: React.FC = () => {
               type="button"
               onClick={() => handleNavClick('cart')}
               className={`w-full text-right px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between ${
-                activeView === 'cart' ? 'bg-amber-500/10 text-amber-400' : 'text-stone-300 hover:bg-stone-900'
+                activeView === 'cart' ? 'bg-stone-800 text-white' : 'text-stone-300 hover:bg-stone-900'
               }`}
             >
               <span>سلة المشتريات {cartCount > 0 ? `(${cartCount})` : ''}</span>
-              <ShoppingBag className="w-4 h-4 text-amber-400" />
+              <ShoppingBag className="w-4 h-4 text-stone-300" />
             </button>
             <button
               type="button"
               onClick={() => handleNavClick('reviews')}
               className={`w-full text-right px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between ${
-                activeView === 'reviews' ? 'bg-amber-500/10 text-amber-400' : 'text-stone-300 hover:bg-stone-900'
+                activeView === 'reviews' ? 'bg-stone-800 text-white' : 'text-stone-300 hover:bg-stone-900'
               }`}
             >
               <span>آراء العملاء</span>
-              <MessageCircle className="w-4 h-4 text-amber-400" />
+              <MessageCircle className="w-4 h-4 text-stone-300" />
             </button>
             <button
               type="button"
               onClick={() => handleNavClick('admin')}
               className={`w-full text-right px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between ${
-                activeView === 'admin' ? 'bg-amber-500/10 text-amber-400' : 'text-stone-300 hover:bg-stone-900'
+                activeView === 'admin' ? 'bg-stone-800 text-white' : 'text-stone-300 hover:bg-stone-900'
               }`}
             >
               <span>لوحة الإدارة</span>

@@ -47,6 +47,7 @@ export interface ProductTemplateInput {
   description: string;
   fabric?: string;
   fit?: string;
+  availableFits?: string[];
   weightRange?: string;
   careInstructions?: string;
   badge?: string;
@@ -54,6 +55,12 @@ export interface ProductTemplateInput {
   isFeatured?: boolean;
   colors: ProductColor[];
   sizesStock?: Partial<Record<HoodieSize, number>>;
+}
+
+function normalizeFitsArray(fits: string[] | undefined): string[] | undefined {
+  if (!Array.isArray(fits)) return undefined;
+  const cleaned = Array.from(new Set(fits.map((f) => String(f || '').trim()).filter(Boolean)));
+  return cleaned.length > 0 ? cleaned : undefined;
 }
 
 export function createTemplatePayload(
@@ -72,6 +79,8 @@ export function createTemplatePayload(
       ? Number(input.originalPrice)
       : undefined;
 
+  const cleanAvailableFits = normalizeFitsArray(input.availableFits);
+
   return {
     templateName: input.templateName.trim() || input.name.trim() || 'قالب هودي',
     name: input.name.trim(),
@@ -83,6 +92,7 @@ export function createTemplatePayload(
     description: (input.description || '').trim(),
     fabric: (input.fabric || '').trim(),
     fit: (input.fit || '').trim() || 'أوفر سايز مريح (Dropped Shoulder)',
+    ...(cleanAvailableFits ? { availableFits: cleanAvailableFits } : {}),
     weightRange: (input.weightRange || '').trim(),
     careInstructions: (input.careInstructions || '').trim(),
     ...(input.badge && input.badge.trim() ? { badge: input.badge.trim() } : {}),
@@ -108,6 +118,7 @@ export function createTemplateInputFromProduct(
     description: product.description,
     fabric: product.fabric,
     fit: product.fit,
+    availableFits: normalizeFitsArray(product.availableFits),
     weightRange: product.weightRange,
     careInstructions: product.careInstructions,
     badge: product.badge,
@@ -138,6 +149,7 @@ export function applyTemplateToFormValues(
     description: template.description || '',
     fabric: template.fabric || '',
     fit: template.fit || '',
+    availableFits: normalizeFitsArray(template.availableFits) || [],
     weightRange: template.weightRange || '',
     careInstructions: template.careInstructions || '',
     badge: template.badge || '',
@@ -157,6 +169,7 @@ export function normalizeProductTemplate(
 ): ProductTemplate {
   const clonedColors = cloneProductColors(raw.colors);
   const sizesStock = computeStockFromColors(clonedColors, raw.sizesStock);
+  const cleanAvailableFits = normalizeFitsArray(raw.availableFits);
   return {
     id: String(raw.id || 'tpl-' + Date.now().toString(36)),
     templateName: String(raw.templateName || raw.name || 'قالب هودي').trim(),
@@ -171,6 +184,7 @@ export function normalizeProductTemplate(
     description: String(raw.description || '').trim(),
     fabric: String(raw.fabric || '').trim(),
     fit: String(raw.fit || '').trim(),
+    ...(cleanAvailableFits ? { availableFits: cleanAvailableFits } : {}),
     weightRange: String(raw.weightRange || '').trim(),
     careInstructions: String(raw.careInstructions || '').trim(),
     ...(raw.badge ? { badge: String(raw.badge).trim() } : {}),

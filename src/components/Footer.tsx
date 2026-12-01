@@ -32,8 +32,8 @@ export const Footer: React.FC = () => {
                   />
                 </div>
               ) : (
-                <div className="w-9 h-9 rounded-xl bg-stone-900 border border-amber-600/40 flex items-center justify-center">
-                  <span className="font-serif font-black text-amber-400 text-lg">{storeInitial}</span>
+                <div className="w-9 h-9 rounded-xl bg-stone-900 border border-stone-700 flex items-center justify-center">
+                  <span className="font-serif font-black text-amber-300 text-lg">{storeInitial}</span>
                 </div>
               )}
               <span className="text-lg font-black text-stone-100 tracking-wider">
@@ -56,7 +56,7 @@ export const Footer: React.FC = () => {
                     setActiveView('home');
                     scrollToTop();
                   }}
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-white transition-colors"
                 >
                   الرئيسية
                 </button>
@@ -68,7 +68,7 @@ export const Footer: React.FC = () => {
                     setActiveView('catalog');
                     scrollToTop();
                   }}
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-white transition-colors"
                 >
                   التشكيلة الكاملة
                 </button>
@@ -80,7 +80,7 @@ export const Footer: React.FC = () => {
                     setActiveView('cart');
                     scrollToTop();
                   }}
-                  className="hover:text-amber-400 transition-colors flex items-center gap-1.5"
+                  className="hover:text-white transition-colors flex items-center gap-1.5"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
                   <span>سلة المشتريات</span>
@@ -93,7 +93,7 @@ export const Footer: React.FC = () => {
                     setActiveView('tracking');
                     scrollToTop();
                   }}
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-white transition-colors"
                 >
                   تتبع طلبك
                 </button>
@@ -105,7 +105,7 @@ export const Footer: React.FC = () => {
                     setActiveView('reviews');
                     scrollToTop();
                   }}
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-white transition-colors"
                 >
                   آراء وتجارب المشترين
                 </button>

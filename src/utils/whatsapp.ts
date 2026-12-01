@@ -35,6 +35,7 @@ export interface CheckoutWhatsAppPayload {
     productName: string;
     subtitle?: string;
     size: string;
+    fit?: string;
     colorName?: string;
     quantity: number;
     price: number;
@@ -53,6 +54,7 @@ export function buildCheckoutWhatsAppMessage(payload: CheckoutWhatsAppPayload): 
       const details = [
         item.subtitle ? `طبعة: ${item.subtitle}` : '',
         `المقاس: ${item.size}`,
+        item.fit ? `القصة: ${item.fit}` : '',
         item.colorName ? `اللون: ${item.colorName}` : '',
         `الكمية: ${item.quantity}`
       ]

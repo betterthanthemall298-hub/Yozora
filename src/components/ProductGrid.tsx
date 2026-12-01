@@ -101,7 +101,7 @@ export const ProductGrid: React.FC = () => {
       <div className="flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4 mb-7 sm:mb-10 pb-4 sm:pb-6 border-b border-stone-800/60">
         <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 max-w-full">
           <span className="text-xs font-bold text-stone-400 shrink-0 ml-1 flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-amber-500" />
+            <Layers className="w-3.5 h-3.5 text-stone-400" />
             <span>الأقسام:</span>
           </span>
           {activeSections.map((sec, idx) => {
@@ -110,10 +110,10 @@ export const ProductGrid: React.FC = () => {
                 key={sec.id}
                 type="button"
                 onClick={() => scrollToSection(sec.id)}
-                className="px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 bg-stone-900 border border-stone-800 text-stone-200 hover:border-amber-500/50 hover:text-amber-400 active:scale-95"
+                className="px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 bg-stone-900 border border-stone-800 text-stone-200 hover:border-stone-500 hover:text-white active:scale-95"
               >
                 <span>{sec.name}</span>
-                {idx === 0 && <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />}
+                {idx === 0 && <span className="w-1.5 h-1.5 rounded-full bg-stone-400" />}
               </button>
             );
           })}
@@ -129,7 +129,7 @@ export const ProductGrid: React.FC = () => {
               onClick={() => setSelectedSizeFilter(size)}
               className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
                 selectedSizeFilter === size
-                  ? 'bg-amber-500 text-stone-950 shadow-sm'
+                  ? 'bg-stone-100 text-stone-950 shadow-sm'
                   : 'bg-stone-900 text-stone-400 hover:text-stone-200 border border-stone-800'
               }`}
             >
@@ -142,7 +142,7 @@ export const ProductGrid: React.FC = () => {
       {/* When search active but zero products found across all sections */}
       {searchQuery.trim() !== '' && totalMatchingProducts === 0 ? (
         <div className="bg-stone-900/40 border border-stone-800 rounded-3xl p-12 text-center text-stone-400 space-y-4 max-w-lg mx-auto my-8">
-          <div className="w-14 h-14 rounded-2xl bg-stone-800/80 border border-stone-700/60 flex items-center justify-center mx-auto text-amber-500">
+          <div className="w-14 h-14 rounded-2xl bg-stone-800/80 border border-stone-700/60 flex items-center justify-center mx-auto text-stone-300">
             <Search className="w-7 h-7" />
           </div>
           <div>
@@ -184,7 +184,7 @@ export const ProductGrid: React.FC = () => {
                         {section.name}
                       </h2>
                       {section.badge && (
-                        <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[10px] sm:text-xs font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-stone-800 border border-stone-700 text-stone-200 text-[10px] sm:text-xs font-bold">
                           {section.badge}
                         </span>
                       )}
@@ -202,7 +202,7 @@ export const ProductGrid: React.FC = () => {
                       id={`toggle-section-${section.id}-btn`}
                       type="button"
                       onClick={() => toggleSection(section.id)}
-                      className="shrink-0 inline-flex items-center gap-1 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-stone-900 border border-stone-700/80 hover:border-amber-500/60 text-stone-200 hover:text-amber-400 active:scale-95 transition-all text-[11px] sm:text-xs font-bold shadow-sm cursor-pointer"
+                      className="shrink-0 inline-flex items-center gap-1 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-stone-900 border border-stone-700/80 hover:border-stone-500 text-stone-200 hover:text-white active:scale-95 transition-all text-[11px] sm:text-xs font-bold shadow-sm cursor-pointer"
                     >
                       <span>
                         {isExpanded
@@ -210,7 +210,7 @@ export const ProductGrid: React.FC = () => {
                           : `إظهار جميع منتجات القسم (${sectionProducts.length})`}
                       </span>
                       <ChevronDown
-                        className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 transition-transform duration-300 ${
+                        className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-stone-300 transition-transform duration-300 ${
                           isExpanded ? 'rotate-180' : ''
                         }`}
                       />
@@ -221,7 +221,7 @@ export const ProductGrid: React.FC = () => {
                 {/* Products Grid for this section (4 side-by-side on mobile & desktop) */}
                 {sectionProducts.length === 0 ? (
                   <div className="bg-stone-900/30 border border-stone-800/80 rounded-2xl p-6 sm:p-10 text-center text-stone-400">
-                    <div className="w-12 h-12 rounded-xl bg-stone-800/50 border border-stone-700/40 flex items-center justify-center mx-auto text-amber-400 mb-3">
+                    <div className="w-12 h-12 rounded-xl bg-stone-800/50 border border-stone-700/40 flex items-center justify-center mx-auto text-stone-300 mb-3">
                       <Sparkles className="w-6 h-6" />
                     </div>
                     <h4 className="text-sm font-bold text-stone-200">

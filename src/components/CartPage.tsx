@@ -87,7 +87,7 @@ export const CartPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveView('home')}
-              className="hover:text-amber-400 transition-colors"
+              className="hover:text-stone-200 transition-colors"
             >
               الرئيسية
             </button>
@@ -97,7 +97,7 @@ export const CartPage: React.FC = () => {
           <h1 className="text-2xl sm:text-4xl font-black text-stone-100 flex items-center gap-3">
             <span>سلة المشتريات</span>
             {cart.length > 0 && (
-              <span className="text-sm font-bold px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30">
+              <span className="text-sm font-bold px-3 py-1 rounded-full bg-stone-800 text-stone-200 border border-stone-700">
                 {cart.length} منتجات
               </span>
             )}
@@ -109,9 +109,9 @@ export const CartPage: React.FC = () => {
             id="cart-page-track-order-btn"
             type="button"
             onClick={() => setActiveView('tracking')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-400 text-xs font-bold transition-all shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 text-stone-200 text-xs font-bold transition-all shadow-sm"
           >
-            <Package className="w-4 h-4" />
+            <Package className="w-4 h-4 text-stone-300" />
             <span>تتبع طلبك</span>
           </button>
           <button
@@ -120,7 +120,7 @@ export const CartPage: React.FC = () => {
             onClick={() => setActiveView('catalog')}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-800 text-stone-300 hover:text-white text-xs font-bold transition-all shadow-sm"
           >
-            <ArrowRight className="w-4 h-4 text-amber-400" />
+            <ArrowRight className="w-4 h-4 text-stone-300" />
             <span>متابعة التسوق</span>
           </button>
         </div>
@@ -143,7 +143,7 @@ export const CartPage: React.FC = () => {
               id="empty-cart-browse-btn"
               type="button"
               onClick={() => setActiveView('catalog')}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-black font-bold text-xs transition-colors shadow-lg shadow-amber-950/40"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-black font-bold text-xs transition-colors shadow-lg shadow-black/40"
             >
               تصفح التشكيلة الآن
             </button>
@@ -153,7 +153,7 @@ export const CartPage: React.FC = () => {
               onClick={() => setActiveView('tracking')}
               className="w-full sm:w-auto px-5 py-3 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-800 text-stone-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors"
             >
-              <Package className="w-4 h-4 text-amber-400" />
+              <Package className="w-4 h-4 text-stone-300" />
               <span>تتبع طلب سابق</span>
             </button>
           </div>
@@ -200,7 +200,7 @@ export const CartPage: React.FC = () => {
                       </div>
                     )}
                     <div className="min-w-0 space-y-1">
-                      <span className="text-[10px] font-bold text-amber-500 uppercase tracking-wider block">
+                      <span className="text-[10px] font-semibold text-stone-400 uppercase tracking-wider block">
                         {item.product.subtitle}
                       </span>
                       <h3 className="text-sm sm:text-base font-bold text-stone-100 truncate">
@@ -208,8 +208,13 @@ export const CartPage: React.FC = () => {
                       </h3>
                       <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
                         <span className="px-2 py-0.5 rounded-md bg-stone-950 border border-stone-800 text-stone-300 font-bold">
-                          المقاس: <span className="text-amber-400">{item.size}</span>
+                          المقاس: <span className="text-stone-100">{item.size}</span>
                         </span>
+                        {(item.selectedFit || item.product?.fit) && (
+                          <span className="px-2 py-0.5 rounded-md bg-stone-950 border border-stone-800 text-stone-300 font-medium">
+                            القصة: <span className="text-stone-100 font-bold">{item.selectedFit || item.product.fit}</span>
+                          </span>
+                        )}
                         {item.colorName && (
                           <span className="px-2 py-0.5 rounded-md bg-stone-950 border border-stone-800 text-stone-300 flex items-center gap-1.5">
                             {item.colorHex && (
@@ -222,7 +227,7 @@ export const CartPage: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <div className="text-xs text-amber-400 font-mono font-bold pt-1">
+                      <div className="text-xs text-stone-300 font-mono font-bold pt-1">
                         {item.product.price} ج.م
                       </div>
                     </div>
@@ -255,7 +260,7 @@ export const CartPage: React.FC = () => {
 
                     {/* Subtotal */}
                     <div className="text-left font-mono">
-                      <span className="text-base font-black text-amber-400">
+                      <span className="text-base font-black text-stone-100">
                         {item.product.price * item.quantity} ج.م
                       </span>
                     </div>
@@ -313,7 +318,7 @@ export const CartPage: React.FC = () => {
                       placeholder="أدخل الكود (مثال: WINTER20)"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
-                      className="flex-1 bg-stone-950 border border-stone-800 rounded-xl px-3 py-2 text-xs font-mono font-bold text-amber-400 uppercase placeholder-stone-600 focus:outline-none focus:border-amber-500"
+                      className="flex-1 bg-stone-950 border border-stone-800 rounded-xl px-3 py-2 text-xs font-mono font-bold text-stone-100 uppercase placeholder-stone-600 focus:outline-none focus:border-stone-500"
                     />
                     <button
                       id="cart-apply-coupon-btn"
@@ -357,13 +362,13 @@ export const CartPage: React.FC = () => {
                 )}
               </div>
               {settings.quantityShippingEnabled && !isQtyOfferActive && totalPieces > 0 && (
-                <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-bold">
+                <div className="p-2.5 rounded-xl bg-stone-800/80 border border-stone-700 text-stone-200 text-[11px] font-bold">
                   أضف {minQtyForOffer - totalPieces} قطع أخرى للحصول على {qtyOfferCost === 0 ? 'شحن مجاني (0 ج.م)' : `شحن مخفض بـ ${qtyOfferCost} ج.م`}!
                 </div>
               )}
               <div className="flex justify-between items-baseline text-stone-100 text-base font-black border-t border-stone-800 pt-3">
                 <span>الإجمالي التقريبي:</span>
-                <span className="text-xl font-mono text-amber-400">{total} ج.م</span>
+                <span className="text-xl font-mono text-stone-100">{total} ج.م</span>
               </div>
             </div>
 
@@ -372,7 +377,7 @@ export const CartPage: React.FC = () => {
               id="cart-proceed-to-checkout-btn"
               type="button"
               onClick={() => setIsCheckoutOpen(true)}
-              className="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-black font-extrabold text-sm flex items-center justify-center gap-2 transition-all shadow-xl shadow-amber-950/50"
+              className="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-black font-extrabold text-sm flex items-center justify-center gap-2 transition-all shadow-xl shadow-black/50"
             >
               <ShoppingBag className="w-5 h-5" />
               <span>متابعة إتمام الطلب</span>
@@ -381,14 +386,14 @@ export const CartPage: React.FC = () => {
             {/* Tracking Option in Cart Summary */}
             <div className="mt-4 pt-4 border-t border-stone-800/80 flex items-center justify-between text-xs">
               <div className="flex items-center gap-2 text-stone-400">
-                <Package className="w-4 h-4 text-amber-400 shrink-0" />
+                <Package className="w-4 h-4 text-stone-300 shrink-0" />
                 <span>لديك طلب سابق؟</span>
               </div>
               <button
                 id="cart-page-summary-track-btn"
                 type="button"
                 onClick={() => setActiveView('tracking')}
-                className="text-amber-400 hover:text-amber-300 font-bold transition-colors hover:underline shrink-0 mr-2"
+                className="text-stone-200 hover:text-white font-bold transition-colors hover:underline shrink-0 mr-2"
               >
                 تتبع حالة الشحن
               </button>

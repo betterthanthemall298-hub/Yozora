@@ -108,6 +108,13 @@ const OrderItemInlineRow: React.FC<{
             <strong className="text-amber-400 font-mono font-black">{details.size}</strong>
           </span>
 
+          {details.fit && (
+            <span className="px-2.5 py-1 rounded-xl bg-stone-900 border border-stone-800 inline-flex items-center gap-1.5">
+              <span className="text-stone-400 text-[11px]">القصة:</span>
+              <strong className="text-stone-100">{details.fit}</strong>
+            </span>
+          )}
+
           <span className="px-2.5 py-1 rounded-xl bg-stone-900 border border-stone-800 inline-flex items-center gap-1.5">
             <span className="text-stone-400 text-[11px]">الكمية:</span>
             <strong className="text-amber-300 font-mono font-black">

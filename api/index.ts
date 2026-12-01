@@ -672,7 +672,7 @@ export function createApp(getDeps: () => Deps) {
         if (!productId || !/^[A-Za-z0-9_-]+$/.test(productId) || !VALID_SIZES.has(size)) {
           throw new HttpError(400, 'عنصر سلة غير صالح');
         }
-        return { productId, size, quantity: qty, colorName: str(it?.colorName, 60) };
+        return { productId, size, quantity: qty, colorName: str(it?.colorName, 60), fit: str(it?.fit, 100) };
       });
 
       const shippingMap = await loadShippingMap(deps);
@@ -772,6 +772,7 @@ export function createApp(getDeps: () => Deps) {
                 subtitle: String(p.subtitle || ''),
                 image,
                 size: it.size,
+                fit: it.fit || String(p.fit || ''),
                 colorName: color ? String(color.name) : '',
                 colorHex: color ? String(color.hex || '#171717') : '#171717',
                 price,
