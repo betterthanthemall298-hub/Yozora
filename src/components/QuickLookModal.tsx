@@ -17,7 +17,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Flame,
-  Zap
+  Zap,
+  Package
 } from 'lucide-react';
 
 export const QuickLookModal: React.FC = () => {
@@ -107,9 +108,14 @@ export const QuickLookModal: React.FC = () => {
     ? Math.round(((product.originalPrice! - product.price) / product.originalPrice!) * 100)
     : 0;
 
+  const activeImgSrc = product.images?.[activeImageIndex] || product.images?.[0] || '';
+
   return (
     <div
       id="quick-look-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`نظرة سريعة: ${product.name}`}
       onClick={closeQuickLook}
       className="fixed inset-0 z-[115] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in"
     >
@@ -162,14 +168,20 @@ export const QuickLookModal: React.FC = () => {
           <div className="p-4 sm:p-6 bg-stone-950 flex flex-col justify-between gap-3 border-b md:border-b-0 md:border-l border-stone-800/80">
             {/* Main Image Frame */}
             <div className="w-full aspect-[4/5] rounded-2xl overflow-hidden bg-stone-900 border border-stone-800/90 relative group">
-              <img
-                src={product.images?.[activeImageIndex] || product.images?.[0] || ''}
-                alt={product.name}
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              {activeImgSrc ? (
+                <img
+                  src={activeImgSrc}
+                  alt={product.name}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-stone-600">
+                  <Package className="w-10 h-10" />
+                </div>
+              )}
 
               {/* Tag / Badge */}
               <div className="absolute top-4 right-4 flex flex-col gap-1.5 z-10">

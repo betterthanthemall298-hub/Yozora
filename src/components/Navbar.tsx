@@ -49,9 +49,12 @@ export const Navbar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20 gap-3 sm:gap-6">
           {/* Brand Logo & Name */}
-          <div
-            className="flex items-center gap-3 cursor-pointer select-none shrink-0"
+          <button
+            id="navbar-brand-logo-btn"
+            type="button"
             onClick={() => handleNavClick('home')}
+            aria-label={`العودة إلى الرئيسية - ${settings.storeName || 'Yozora'}`}
+            className="flex items-center gap-3 cursor-pointer select-none shrink-0 text-right focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-xl"
           >
             {settings.brandLogo ? (
               <div className="h-10 sm:h-11 flex items-center justify-center">
@@ -71,7 +74,7 @@ export const Navbar: React.FC = () => {
                 {settings.storeName || 'Yozora'}
               </span>
             </div>
-          </div>
+          </button>
 
           {/* Desktop Navigation Links */}
           <nav className="hidden md:flex items-center gap-1 lg:gap-2">
@@ -127,6 +130,36 @@ export const Navbar: React.FC = () => {
             </button>
           </nav>
 
+          {/* Desktop Compact Search Input */}
+          <div className="hidden lg:block flex-1 max-w-xs">
+            <div className="relative">
+              <input
+                id="desktop-search-input"
+                type="text"
+                aria-label="ابحث عن الهودي أو اللون"
+                placeholder="ابحث عن الهودي أو اللون..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  if (activeView !== 'catalog') setActiveView('catalog');
+                }}
+                className="w-full bg-stone-900/90 border border-stone-800 rounded-xl px-3.5 py-2 pl-9 text-xs text-stone-200 placeholder-stone-500 focus:outline-none focus:border-amber-500 transition-colors"
+              />
+              {searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="مسح البحث"
+                  className="absolute left-2.5 top-2.5 text-stone-400 hover:text-stone-200"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              ) : (
+                <Search className="w-4 h-4 text-stone-500 absolute left-3 top-2.5 pointer-events-none" />
+              )}
+            </div>
+          </div>
+
           {/* Action Icons (Wishlist, Cart, Admin) */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             {/* Wishlist Button -> Open Dedicated Wishlist Page */}
@@ -140,10 +173,11 @@ export const Navbar: React.FC = () => {
                   : 'bg-stone-900 border-stone-800 text-stone-300 hover:text-rose-400 hover:border-stone-700'
               }`}
               title="المفضلة"
+              aria-label={`المفضلة${wishlistCount > 0 ? ` (${wishlistCount})` : ''}`}
             >
               <Heart className={`w-5 h-5 ${wishlistCount > 0 ? 'text-rose-400 fill-rose-400/30' : ''}`} />
               {wishlistCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center animate-pulse">
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
                   {wishlistCount}
                 </span>
               )}
@@ -160,11 +194,12 @@ export const Navbar: React.FC = () => {
                   : 'bg-stone-900 border-stone-800 text-stone-300 hover:text-amber-400 hover:border-amber-700/60'
               }`}
               title="السلة"
+              aria-label={`سلة المشتريات${cartCount > 0 ? ` (${cartCount})` : ''}`}
             >
               <ShoppingBag className="w-5 h-5 text-amber-400" />
               <span className="hidden sm:inline text-xs font-bold text-stone-200">السلة</span>
               {cartCount > 0 && (
-                <span className="w-5 h-5 rounded-full bg-amber-500 text-black text-[11px] font-extrabold flex items-center justify-center shadow-md">
+                <span className="w-5 h-5 rounded-full bg-amber-500 text-black text-[11px] font-extrabold flex items-center justify-center shadow-md tabular-nums">
                   {cartCount}
                 </span>
               )}
@@ -181,6 +216,7 @@ export const Navbar: React.FC = () => {
                   : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200 hover:border-stone-700'
               }`}
               title="لوحة الإدارة"
+              aria-label="لوحة الإدارة"
             >
               <Lock className="w-4 h-4" />
               <span className="hidden md:inline">الإدارة</span>
@@ -191,6 +227,8 @@ export const Navbar: React.FC = () => {
               id="mobile-menu-toggle-btn"
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={mobileMenuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+              aria-expanded={mobileMenuOpen}
               className="md:hidden p-2.5 rounded-xl bg-stone-900 border border-stone-800 text-stone-300 hover:text-white"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

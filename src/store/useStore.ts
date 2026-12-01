@@ -38,7 +38,8 @@ import {
   OrderStatus,
   ActiveView,
   AdminCredentials,
-  StoreSection
+  StoreSection,
+  ProductTemplate
 } from '../types';
 import {
   INITIAL_PRODUCTS,
@@ -51,6 +52,7 @@ import {
   INITIAL_SECTIONS
 } from '../data/initialData';
 import { getColorSizeStock } from '../utils/product';
+import { normalizeProductTemplate } from '../utils/productTemplate';
 
 export function normalizeGovName(name: unknown): string {
   return String(name ?? '')
@@ -133,6 +135,14 @@ export interface StoreState {
   deleteProduct: (id: string) => Promise<void>;
   seedSampleProduct: () => Promise<void>;
 
+  // Reusable Hoodie Templates (synced with Firebase Firestore)
+  productTemplates: ProductTemplate[];
+  addProductTemplate: (
+    template: Omit<ProductTemplate, 'id' | 'createdAt' | 'updatedAt'>
+  ) => Promise<ProductTemplate>;
+  updateProductTemplate: (id: string, updates: Partial<ProductTemplate>) => Promise<void>;
+  deleteProductTemplate: (id: string) => Promise<void>;
+
   // Cart (per device)
   cart: CartItem[];
   addToCart: (
@@ -207,6 +217,7 @@ function loadLocalDeviceData() {
     settings: INITIAL_SETTINGS,
     sections: INITIAL_SECTIONS,
     products: INITIAL_PRODUCTS,
+    productTemplates: [] as ProductTemplate[],
     coupons: INITIAL_COUPONS,
     governorates: INITIAL_GOVERNORATES,
     reviewImages: INITIAL_REVIEW_IMAGES
@@ -251,6 +262,9 @@ function loadLocalDeviceData() {
       settings: parsedSettings,
       sections: Array.isArray(parsed.sections) && parsed.sections.length > 0 ? parsed.sections : INITIAL_SECTIONS,
       products: cachedProducts,
+      productTemplates: Array.isArray(parsed.productTemplates)
+        ? parsed.productTemplates.map((t: any) => normalizeProductTemplate(t))
+        : [],
       governorates: normalizeGovernorates(parsed.governorates)
     };
   } catch (e) {
@@ -276,6 +290,7 @@ function saveLocalDeviceData(s: StoreState) {
       settings: s.settings,
       governorates: s.governorates,
       sections: s.sections,
+      productTemplates: (s.productTemplates || []).slice(0, 50),
       products: (s.products || []).slice(0, 40).map((p) => ({
         ...p,
         images: (p.images || []).filter((i) => !i.startsWith('data:')).slice(0, 2)
@@ -311,6 +326,9 @@ let lastSavedWishlist = localDeviceData.wishlist;
 let lastSavedActiveView = localDeviceData.activeView;
 let lastSavedSettings = localDeviceData.settings;
 let lastSavedGovernorates = localDeviceData.governorates;
+let lastSavedSections = localDeviceData.sections;
+let lastSavedProducts = localDeviceData.products;
+let lastSavedProductTemplates = localDeviceData.productTemplates;
 
 function notify() {
   if (
@@ -318,13 +336,19 @@ function notify() {
     state.wishlist !== lastSavedWishlist ||
     state.activeView !== lastSavedActiveView ||
     state.settings !== lastSavedSettings ||
-    state.governorates !== lastSavedGovernorates
+    state.governorates !== lastSavedGovernorates ||
+    state.sections !== lastSavedSections ||
+    state.products !== lastSavedProducts ||
+    state.productTemplates !== lastSavedProductTemplates
   ) {
     lastSavedCart = state.cart;
     lastSavedWishlist = state.wishlist;
     lastSavedActiveView = state.activeView;
     lastSavedSettings = state.settings;
     lastSavedGovernorates = state.governorates;
+    lastSavedSections = state.sections;
+    lastSavedProducts = state.products;
+    lastSavedProductTemplates = state.productTemplates;
     saveLocalDeviceData(state);
   }
   listeners.forEach((listener) => listener());
@@ -361,6 +385,7 @@ let state: StoreState = {
       syncOrdersIfAdmin();
       syncAlertsIfAdmin();
       syncCouponsIfAdmin();
+      syncTemplatesIfAdmin();
     } else {
       stopAdminListeners();
       update(() => ({ orders: [], coupons: [] }));
@@ -419,7 +444,7 @@ let state: StoreState = {
 
   // Admin Authentication & Credentials (powered by Firebase Authentication)
   adminCredentials: localDeviceData.adminCredentials || {
-    username: 'vdbbdv1234567889@gmail.com',
+    username: '',
     password: ''
   },
   updateAdminCredentials: async (_newUsername, newPassword) => {
@@ -483,6 +508,7 @@ let state: StoreState = {
       syncOrdersIfAdmin();
       syncAlertsIfAdmin();
       syncCouponsIfAdmin();
+      syncTemplatesIfAdmin();
       state.addToast({ type: 'success', title: 'مرحباً بك في لوحة الإدارة' });
       return true;
     } catch (err: any) {
@@ -522,6 +548,7 @@ let state: StoreState = {
       syncOrdersIfAdmin();
       syncAlertsIfAdmin();
       syncCouponsIfAdmin();
+      syncTemplatesIfAdmin();
       state.addToast({ type: 'success', title: 'تم تسجيل الدخول كمسؤول بنجاح' });
       return true;
     } catch (err: any) {
@@ -662,6 +689,81 @@ let state: StoreState = {
   },
   seedSampleProduct: async () => {
     await state.addProduct(SAMPLE_HOODIE_TEMPLATE);
+  },
+
+  // Reusable Hoodie Templates (synced with Firestore & cached locally)
+  productTemplates: localDeviceData.productTemplates || [],
+  addProductTemplate: async (templateData) => {
+    const nowIso = new Date().toISOString();
+    const defaultSectionId = state.sections[0]?.id || 'ready_prints';
+    const newTemplate = normalizeProductTemplate(
+      {
+        ...templateData,
+        id: 'tpl-' + Date.now().toString(36) + Math.random().toString(36).substring(2, 5),
+        createdAt: nowIso,
+        updatedAt: nowIso
+      },
+      defaultSectionId
+    );
+    try {
+      await setDoc(doc(db, 'productTemplates', newTemplate.id), sanitizeForFirestore(newTemplate));
+      update((prev) => ({
+        productTemplates: [newTemplate, ...prev.productTemplates.filter((t) => t.id !== newTemplate.id)]
+      }));
+      state.addToast({
+        type: 'success',
+        title: 'تم حفظ القالب بنجاح',
+        description: `القالب "${newTemplate.templateName}" جاهز للاستخدام في أي وقت`
+      });
+      return newTemplate;
+    } catch (err) {
+      reportSaveError('فشل حفظ قالب الهودي', err);
+      throw err;
+    }
+  },
+  updateProductTemplate: async (id, updates) => {
+    const existing = state.productTemplates.find((t) => t.id === id);
+    const defaultSectionId = state.sections[0]?.id || 'ready_prints';
+    const merged = normalizeProductTemplate(
+      {
+        ...(existing || {}),
+        ...updates,
+        id,
+        updatedAt: new Date().toISOString()
+      },
+      defaultSectionId
+    );
+    try {
+      await setDoc(doc(db, 'productTemplates', id), sanitizeForFirestore(merged), { merge: true });
+      update((prev) => ({
+        productTemplates: prev.productTemplates.map((t) => (t.id === id ? merged : t))
+      }));
+      state.addToast({
+        type: 'success',
+        title: 'تم تحديث القالب بنجاح',
+        description: merged.templateName
+      });
+    } catch (err) {
+      reportSaveError('فشل تحديث القالب', err);
+      throw err;
+    }
+  },
+  deleteProductTemplate: async (id) => {
+    const target = state.productTemplates.find((t) => t.id === id);
+    try {
+      await deleteDoc(doc(db, 'productTemplates', id));
+      update((prev) => ({
+        productTemplates: prev.productTemplates.filter((t) => t.id !== id)
+      }));
+      state.addToast({
+        type: 'info',
+        title: 'تم حذف القالب',
+        description: target?.templateName
+      });
+    } catch (err) {
+      reportSaveError('فشل حذف القالب', err);
+      throw err;
+    }
   },
 
   // Cart
@@ -1414,6 +1516,7 @@ let isSubscribed = false;
 let unsubscribeOrders: (() => void) | null = null;
 let unsubscribeAlerts: (() => void) | null = null;
 let unsubscribeCoupons: (() => void) | null = null;
+let unsubscribeTemplates: (() => void) | null = null;
 let isFirstOrdersSnapshot = true;
 let isFirstAlertSnapshot = true;
 
@@ -1421,9 +1524,11 @@ function stopAdminListeners() {
   unsubscribeOrders?.();
   unsubscribeAlerts?.();
   unsubscribeCoupons?.();
+  unsubscribeTemplates?.();
   unsubscribeOrders = null;
   unsubscribeAlerts = null;
   unsubscribeCoupons = null;
+  unsubscribeTemplates = null;
   isFirstOrdersSnapshot = true;
   isFirstAlertSnapshot = true;
 }
@@ -1532,6 +1637,29 @@ function syncCouponsIfAdmin() {
     );
   } catch (err) {
     console.error('Error setting up coupons listener:', err);
+  }
+}
+
+function syncTemplatesIfAdmin() {
+  if (!state.isAdminLoggedIn || unsubscribeTemplates) return;
+  try {
+    unsubscribeTemplates = onSnapshot(
+      collection(db, 'productTemplates'),
+      (snapshot) => {
+        const loaded: ProductTemplate[] = [];
+        const defaultSectionId = state.sections[0]?.id || 'ready_prints';
+        snapshot.forEach((docSnap) => {
+          const raw = docSnap.data() as any;
+          if (!raw) return;
+          loaded.push(normalizeProductTemplate({ ...raw, id: docSnap.id }, defaultSectionId));
+        });
+        loaded.sort((a, b) => (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || ''));
+        update(() => ({ productTemplates: loaded }));
+      },
+      (error) => console.warn('Product templates listener error:', error)
+    );
+  } catch (err) {
+    console.error('Error setting up product templates listener:', err);
   }
 }
 
@@ -1680,6 +1808,7 @@ if (typeof window !== 'undefined') {
       syncOrdersIfAdmin();
       syncAlertsIfAdmin();
       syncCouponsIfAdmin();
+      syncTemplatesIfAdmin();
     });
   } catch (authListenErr) {
     console.warn('Auth state listener error:', authListenErr);

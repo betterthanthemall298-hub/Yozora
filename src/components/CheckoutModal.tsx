@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useStore } from '../store/useStore';
 import {
   X,
@@ -9,10 +9,12 @@ import {
   MapPin,
   FileText,
   Building2,
-  MessageCircle
+  MessageCircle,
+  AlertCircle
 } from 'lucide-react';
 import { OrderItem } from '../types';
 import { playPurchaseSuccessSound, triggerSuccessVibration } from '../utils/soundEffects';
+import { buildWhatsAppUrl, buildCheckoutWhatsAppMessage } from '../utils/whatsapp';
 
 export const CheckoutModal: React.FC = () => {
   const {
@@ -37,7 +39,29 @@ export const CheckoutModal: React.FC = () => {
   const [address, setAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [phoneError, setPhoneError] = useState('');
+  const [formError, setFormError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleClose = () => {
+    setCustomerName('');
+    setPhone('');
+    setAlternatePhone('');
+    setCenter('');
+    setAddress('');
+    setNotes('');
+    setPhoneError('');
+    setFormError('');
+    setIsCheckoutOpen(false);
+  };
+
+  useEffect(() => {
+    if (!isCheckoutOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSubmitting) handleClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isCheckoutOpen, isSubmitting]);
 
   if (!isCheckoutOpen) return null;
 
@@ -61,38 +85,36 @@ export const CheckoutModal: React.FC = () => {
     return regex.test(clean);
   };
 
-  const handleClose = () => {
-    setCustomerName('');
-    setPhone('');
-    setAlternatePhone('');
-    setCenter('');
-    setAddress('');
-    setNotes('');
-    setPhoneError('');
-    setIsCheckoutOpen(false);
-  };
-
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
+    setFormError('');
 
     if (!customerName.trim()) {
-      alert('يرجى إدخال اسم المستلم بالكامل');
+      const msg = 'يرجى إدخال اسم المستلم بالكامل';
+      setFormError(msg);
+      addToast({ type: 'error', title: 'بيانات غير مكتملة', description: msg });
       return;
     }
     if (!validateEgyptianPhone(phone)) {
-      setPhoneError('رقم الهاتف غير صحيح. يجب أن يتكون من 11 رقماً ويبدأ بـ 01 (مثال: 01012345678)');
+      const msg = 'رقم الهاتف غير صحيح. يجب أن يتكون من 11 رقماً ويبدأ بـ 01 (مثال: 01012345678)';
+      setPhoneError(msg);
+      setFormError(msg);
       return;
     }
     setPhoneError('');
 
     if (!center.trim()) {
-      alert('يرجى تحديد المركز أو الحي');
+      const msg = 'يرجى تحديد المركز أو الحي';
+      setFormError(msg);
+      addToast({ type: 'error', title: 'بيانات غير مكتملة', description: msg });
       return;
     }
 
     if (!address.trim() || address.trim().length < 5) {
-      alert('يرجى إدخال تفاصيل العنوان (اسم الشارع ورقم العقار أو علامة مميزة)');
+      const msg = 'يرجى إدخال تفاصيل العنوان (اسم الشارع ورقم العقار أو علامة مميزة)';
+      setFormError(msg);
+      addToast({ type: 'error', title: 'بيانات غير مكتملة', description: msg });
       return;
     }
 
@@ -100,12 +122,12 @@ export const CheckoutModal: React.FC = () => {
     try {
       const orderItems: OrderItem[] = cart.map((item) => {
         const firstImg = item.product.images?.[0] || '';
-        const isRemoteUrl = firstImg.startsWith('http');
+        const isValidUrl = firstImg.startsWith('http') || firstImg.startsWith('/uploads/');
         return {
           productId: item.productId,
           productName: item.product.name,
           subtitle: item.product.subtitle || '',
-          image: isRemoteUrl ? firstImg : '',
+          image: isValidUrl ? firstImg : '',
           size: item.size,
           colorName: item.colorName,
           colorHex: item.colorHex,
@@ -140,52 +162,33 @@ export const CheckoutModal: React.FC = () => {
         localStorage.setItem('beyond_last_track_query', newOrder.orderNumber);
       } catch {}
 
-      // 3. Prepare detailed WhatsApp message with order & customer specs
-      const rawWaNumber = settings.whatsappNumber || '01000000000';
-      const cleanWaDigits = rawWaNumber.replace(/[^0-9]/g, '');
-      const waPhone = cleanWaDigits.startsWith('20')
-        ? cleanWaDigits
-        : '20' + cleanWaDigits.replace(/^0+/, '');
+      // 3. Build full WhatsApp message with order number, customer details, and items
+      const waMessage = buildCheckoutWhatsAppMessage({
+        storeName: settings.storeName,
+        orderNumber: newOrder.orderNumber,
+        customerName: customerName.trim(),
+        phone: phone.trim(),
+        alternatePhone: alternatePhone.trim() || undefined,
+        governorate: selectedGovernorate,
+        center: center.trim(),
+        address: address.trim(),
+        notes: notes.trim() || undefined,
+        items: orderItems,
+        subtotal,
+        shippingCost,
+        discount,
+        couponCode: discount > 0 ? appliedCoupon?.code : undefined,
+        total: grandTotal
+      });
 
-      const itemsListText = orderItems
-        .map(
-          (item, idx) =>
-            `${idx + 1}. *${item.productName}*\n   - المقاس: ${item.size} | اللون: ${item.colorName || 'أساسي'}\n   - الكمية: ${item.quantity} | السعر: ${(item.price * item.quantity).toLocaleString()} ج.م`
-        )
-        .join('\n');
-
-      const waMessage = [
-        `مرحباً *${settings.storeName || 'Yozora'}*! أود تأكيد طلبي الجديد:`,
-        `━━━━━━━━━━━━━━━━━━`,
-        `📋 *رقم الطلب:* #${newOrder.orderNumber}`,
-        `👤 *الاسم بالكامل:* ${newOrder.customerName}`,
-        `📞 *رقم الهاتف (واتساب):* ${newOrder.phone}`,
-        ...(newOrder.alternatePhone ? [`📱 *هاتف بديل:* ${newOrder.alternatePhone}`] : []),
-        `📍 *المحافظة:* ${newOrder.governorate}`,
-        `🏢 *المركز / الحي:* ${newOrder.center}`,
-        `🏠 *العنوان بالتفصيل:* ${newOrder.address}`,
-        ...(newOrder.notes ? [`📝 *ملاحظات التوصيل:* ${newOrder.notes}`] : []),
-        `━━━━━━━━━━━━━━━━━━`,
-        `🛍️ *تفاصيل المنتجات (${totalPieces} قطع):*`,
-        itemsListText,
-        `━━━━━━━━━━━━━━━━━━`,
-        `💰 *المجموع الفرعي:* ${newOrder.subtotal.toLocaleString()} ج.م`,
-        `🚚 *مصاريف الشحن:* ${newOrder.shippingCost === 0 ? 'شحن مجاني' : `${newOrder.shippingCost} ج.م`}`,
-        ...(newOrder.discount > 0 ? [`🏷️ *الخصم:* -${newOrder.discount.toLocaleString()} ج.م`] : []),
-        `💵 *الإجمالي النهائي المطلوب:* ${newOrder.total.toLocaleString()} ج.م`,
-        `━━━━━━━━━━━━━━━━━━`,
-        `أرجو تأكيد استلام الطلب والبدء في تجهيز الشحنة. شكراً لكم!`
-      ].join('\n');
-
-      // Copy order details to clipboard as fail-safe backup
       try {
-        if (navigator?.clipboard?.writeText) {
-          navigator.clipboard.writeText(waMessage);
+        if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(waMessage).catch(() => {});
         }
       } catch {}
 
       // Always use direct phone endpoint to guarantee that WhatsApp pre-fills the message with full order data
-      const waUrl = `https://api.whatsapp.com/send?phone=${waPhone}&text=${encodeURIComponent(waMessage)}`;
+      const waUrl = buildWhatsAppUrl(settings.whatsappNumber, waMessage, settings.whatsappUrl);
 
       // 4. Notify user and close checkout modal
       addToast({
@@ -207,16 +210,27 @@ export const CheckoutModal: React.FC = () => {
       }
     } catch (err: any) {
       console.error('Failed to submit order:', err);
-      alert(err?.message || 'فشل إرسال الطلب، يرجى المحاولة مرة أخرى.');
+      const errMsg = err?.message || 'فشل إرسال الطلب، يرجى المحاولة مرة أخرى.';
+      setFormError(errMsg);
+      addToast({ type: 'error', title: 'فشل تأكيد الطلب', description: errMsg });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+    <div
+      className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="checkout-modal-title"
+      onClick={() => {
+        if (!isSubmitting) handleClose();
+      }}
+    >
       <div
         id="checkout-modal-panel"
+        onClick={(e) => e.stopPropagation()}
         className="w-full max-w-2xl bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col relative"
       >
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-600 via-amber-500 to-amber-700" />
@@ -224,7 +238,7 @@ export const CheckoutModal: React.FC = () => {
         {/* Modal Header */}
         <div className="p-4 sm:p-5 border-b border-stone-800 flex items-center justify-between bg-stone-950/60">
           <div>
-            <h3 className="text-base font-bold text-stone-100">
+            <h3 id="checkout-modal-title" className="text-base font-bold text-stone-100">
               إتمام وتأكيد الطلب
             </h3>
             <p className="text-xs text-stone-400">
@@ -233,9 +247,11 @@ export const CheckoutModal: React.FC = () => {
           </div>
           <button
             id="close-checkout-modal-btn"
+            type="button"
             onClick={handleClose}
             className="text-stone-400 hover:text-stone-200 p-1.5 rounded-lg hover:bg-stone-800 transition-colors"
             title="إغلاق"
+            aria-label="إغلاق نافذة إتمام الطلب"
           >
             <X className="w-5 h-5" />
           </button>
@@ -243,7 +259,7 @@ export const CheckoutModal: React.FC = () => {
 
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-5">
-          <form id="checkout-form" onSubmit={handleSubmitOrder} className="space-y-5">
+          <form id="checkout-form" noValidate onSubmit={handleSubmitOrder} className="space-y-5">
             {/* Form Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Full Name */}
@@ -259,9 +275,9 @@ export const CheckoutModal: React.FC = () => {
                     placeholder="الاسم ثلاثي أو ثنائي"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-stone-950 border border-stone-800 rounded-xl pr-3.5 pl-9 py-2 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500"
                   />
-                  <User className="w-4 h-4 text-stone-500 absolute left-3 top-2.5" />
+                  <User className="w-4 h-4 text-stone-500 absolute left-3 top-2.5 pointer-events-none" />
                 </div>
               </div>
 
@@ -282,9 +298,9 @@ export const CheckoutModal: React.FC = () => {
                       setPhone(e.target.value);
                       setPhoneError('');
                     }}
-                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500 font-mono text-left"
+                    className="w-full bg-stone-950 border border-stone-800 rounded-xl pr-3.5 pl-9 py-2 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500 font-mono text-left"
                   />
-                  <Phone className="w-4 h-4 text-stone-500 absolute left-3 top-2.5" />
+                  <Phone className="w-4 h-4 text-stone-500 absolute left-3 top-2.5 pointer-events-none" />
                 </div>
                 {phoneError && (
                   <p className="text-[11px] text-rose-400 mt-1">{phoneError}</p>
@@ -304,9 +320,9 @@ export const CheckoutModal: React.FC = () => {
                     placeholder="01112345678"
                     value={alternatePhone}
                     onChange={(e) => setAlternatePhone(e.target.value)}
-                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500 font-mono text-left"
+                    className="w-full bg-stone-950 border border-stone-800 rounded-xl pr-3.5 pl-9 py-2 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500 font-mono text-left"
                   />
-                  <Phone className="w-4 h-4 text-stone-500 absolute left-3 top-2.5" />
+                  <Phone className="w-4 h-4 text-stone-500 absolute left-3 top-2.5 pointer-events-none" />
                 </div>
               </div>
 
@@ -320,7 +336,7 @@ export const CheckoutModal: React.FC = () => {
                     id="checkout-governorate-select"
                     value={selectedGovernorate}
                     onChange={(e) => setSelectedGovernorate(e.target.value)}
-                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 focus:outline-none focus:border-amber-500 appearance-none"
+                    className="w-full bg-stone-950 border border-stone-800 rounded-xl pr-3.5 pl-9 py-2 text-xs text-stone-100 focus:outline-none focus:border-amber-500 appearance-none"
                   >
                     {governorates.map((g) => (
                       <option key={g.name} value={g.name}>
@@ -345,9 +361,9 @@ export const CheckoutModal: React.FC = () => {
                     placeholder="مثال: مدينة نصر، المعادي، بنها..."
                     value={center}
                     onChange={(e) => setCenter(e.target.value)}
-                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-stone-950 border border-stone-800 rounded-xl pr-3.5 pl-9 py-2 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500"
                   />
-                  <MapPin className="w-4 h-4 text-stone-500 absolute left-3 top-2.5" />
+                  <MapPin className="w-4 h-4 text-stone-500 absolute left-3 top-2.5 pointer-events-none" />
                 </div>
               </div>
 
@@ -381,9 +397,9 @@ export const CheckoutModal: React.FC = () => {
                     placeholder="مثال: التسليم بعد الساعة 4 عصراً"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-stone-950 border border-stone-800 rounded-xl pr-3.5 pl-9 py-2 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500"
                   />
-                  <FileText className="w-4 h-4 text-stone-500 absolute left-3 top-2.5" />
+                  <FileText className="w-4 h-4 text-stone-500 absolute left-3 top-2.5 pointer-events-none" />
                 </div>
               </div>
             </div>
@@ -436,6 +452,17 @@ export const CheckoutModal: React.FC = () => {
                 <span>شحن وتوصيل لكافة المحافظات</span>
               </div>
             </div>
+
+            {/* Inline Form Validation Banner */}
+            {formError && (
+              <div
+                role="alert"
+                className="flex items-center gap-2 p-3 rounded-xl bg-rose-950/50 border border-rose-800/60 text-rose-300 text-xs font-semibold"
+              >
+                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                <span>{formError}</span>
+              </div>
+            )}
 
             {/* Submit Button */}
             <button

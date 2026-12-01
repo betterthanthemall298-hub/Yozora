@@ -764,7 +764,7 @@ export function createApp(getDeps: () => Deps) {
               const price = Number(p.price) || 0;
               subtotal += price * it.quantity;
               const imgs: any[] = Array.isArray(p.images) ? p.images : p.image ? [p.image] : [];
-              const image = imgs.find((x) => typeof x === 'string' && x.startsWith('http')) || '';
+              const image = imgs.find((x) => typeof x === 'string' && (x.startsWith('http') || x.startsWith('/uploads/'))) || '';
               const color = Array.isArray(p.colors) ? p.colors.find((c: any) => c?.name === it.colorName) : null;
               return {
                 productId: it.productId,

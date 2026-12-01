@@ -99,7 +99,7 @@ export const ProductGrid: React.FC = () => {
     <div id="hoodies-catalog-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       {/* Sections Quick Filter / Jump Bar */}
       <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-10 pb-6 border-b border-stone-800/60">
-        <div className="flex items-center gap-2 overflow-x-auto max-w-full pb-2 md:pb-0 scrollbar-none">
+        <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 max-w-full">
           <span className="text-xs font-bold text-stone-400 shrink-0 ml-1 flex items-center gap-1.5">
             <Layers className="w-3.5 h-3.5 text-amber-500" />
             <span>الأقسام:</span>

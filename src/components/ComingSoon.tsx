@@ -1,6 +1,7 @@
 import React from 'react';
 import { useStore } from '../store/useStore';
 import { isComingSoon } from '../utils/product';
+import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { Sparkles, Bell } from 'lucide-react';
 
 export const ComingSoon: React.FC = () => {
@@ -12,13 +13,14 @@ export const ComingSoon: React.FC = () => {
   const title = settings.comingSoonTitle || 'قريباً في Yozora';
   const subtitle = settings.comingSoonSubtitle || 'ترقبوا قطعاً مميزة بتصاميم حصرية';
 
-  const whatsappBase =
-    settings.whatsappUrl || (settings.whatsappNumber ? `https://wa.me/${settings.whatsappNumber}` : '');
-  const notifyLink = whatsappBase
-    ? `${whatsappBase}${whatsappBase.includes('?') ? '&' : '?'}text=${encodeURIComponent(
-        'مرحباً، أود معرفة موعد توفر القطع القادمة في Yozora.'
-      )}`
-    : '';
+  const notifyLink =
+    settings.whatsappNumber || settings.whatsappUrl
+      ? buildWhatsAppUrl(
+          settings.whatsappNumber,
+          'مرحباً، أود معرفة موعد توفر القطع القادمة في Yozora.',
+          settings.whatsappUrl
+        )
+      : '';
 
   return (
     <section id="coming-soon-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">

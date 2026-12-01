@@ -1,9 +1,20 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useStore } from '../store/useStore';
 import { Trash2, AlertTriangle, X } from 'lucide-react';
 
 export const DeleteConfirmationModal: React.FC = () => {
   const { deleteModalState, closeDeleteModal } = useStore();
+
+  useEffect(() => {
+    if (!deleteModalState.isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeDeleteModal();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [deleteModalState.isOpen, closeDeleteModal]);
 
   if (!deleteModalState.isOpen) return null;
 
@@ -13,9 +24,16 @@ export const DeleteConfirmationModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      onClick={closeDeleteModal}
+      className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
+    >
       <div
         id="delete-confirmation-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-modal-title"
+        onClick={(e) => e.stopPropagation()}
         className="w-full max-w-md bg-stone-900 border border-stone-800 rounded-2xl p-6 shadow-2xl relative overflow-hidden"
       >
         {/* Subtle decorative top bar */}
@@ -27,13 +45,15 @@ export const DeleteConfirmationModal: React.FC = () => {
               <Trash2 className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-stone-100">{deleteModalState.title}</h3>
+              <h3 id="delete-modal-title" className="text-lg font-bold text-stone-100">{deleteModalState.title}</h3>
               <p className="text-xs text-stone-400">تأكيد عملية الحذف</p>
             </div>
           </div>
           <button
             id="close-delete-modal-btn"
+            type="button"
             onClick={closeDeleteModal}
+            aria-label="إغلاق"
             className="text-stone-400 hover:text-stone-200 p-1.5 rounded-lg hover:bg-stone-800 transition-colors"
           >
             <X className="w-5 h-5" />

@@ -1,23 +1,15 @@
 import React from 'react';
 import { useStore } from '../store/useStore';
+import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 export const FloatingWhatsAppButton: React.FC = () => {
   const { settings } = useStore();
 
-  const rawWaNumber = settings.whatsappNumber || '01000000000';
-  const cleanWaDigits = rawWaNumber.replace(/[^0-9]/g, '');
-  const waPhone = cleanWaDigits.startsWith('20')
-    ? cleanWaDigits
-    : '20' + cleanWaDigits.replace(/^0+/, '');
-
-  const defaultGreeting = encodeURIComponent(
-    `مرحباً ${settings.storeName || 'Yozora'}! أود الاستفسار عن الهوديز والمنتجات المتوفرة.`
+  const whatsappHref = buildWhatsAppUrl(
+    settings.whatsappNumber,
+    `مرحباً ${settings.storeName || 'Yozora'}! أود الاستفسار عن الهوديز والمنتجات المتوفرة.`,
+    settings.whatsappUrl
   );
-
-  // Always prefer direct phone API so that the prefilled text is never dropped by WhatsApp shortlinks
-  const whatsappHref = waPhone
-    ? `https://api.whatsapp.com/send?phone=${waPhone}&text=${defaultGreeting}`
-    : (settings.whatsappUrl || 'https://wa.me');
 
   return (
     <aside aria-label="محادثة واتساب المباشرة">

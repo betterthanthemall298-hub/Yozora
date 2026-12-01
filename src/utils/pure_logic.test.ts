@@ -197,3 +197,92 @@ test('sound effects execute safely in headless Node environment without throwing
   });
 });
 
+test('formatEgyptWhatsAppPhone, buildWhatsAppUrl, and buildCheckoutWhatsAppMessage format full order message', async () => {
+  const { formatEgyptWhatsAppPhone, buildWhatsAppUrl, buildCheckoutWhatsAppMessage } = await import('./whatsapp');
+
+  assert.equal(formatEgyptWhatsAppPhone('01012345678'), '201012345678');
+  assert.equal(formatEgyptWhatsAppPhone('+20 101 234 5678'), '201012345678');
+  assert.equal(formatEgyptWhatsAppPhone(''), '');
+
+  const msg = buildCheckoutWhatsAppMessage({
+    storeName: 'Yozora',
+    orderNumber: '1042',
+    customerName: 'أحمد محمد',
+    phone: '01012345678',
+    governorate: 'القاهرة',
+    center: 'مدينة نصر',
+    address: 'شارع عباس العقاد 15',
+    items: [
+      {
+        productName: 'هودي يوزورا أوفرسايز',
+        subtitle: 'Dragon',
+        size: 'XL',
+        colorName: 'أسود',
+        quantity: 2,
+        price: 890
+      }
+    ],
+    subtotal: 1780,
+    shippingCost: 0,
+    discount: 100,
+    couponCode: 'YOZ10',
+    total: 1680
+  });
+
+  assert.ok(msg.includes('#1042'));
+  assert.ok(msg.includes('أحمد محمد'));
+  assert.ok(msg.includes('01012345678'));
+  assert.ok(msg.includes('هودي يوزورا أوفرسايز'));
+  assert.ok(msg.includes('1680 ج.م'));
+  assert.equal(msg.includes('الدفع عند الاستلام'), false);
+
+  const url = buildWhatsAppUrl('01098765432', msg);
+  assert.ok(url.startsWith('https://api.whatsapp.com/send?phone=201098765432&text='));
+  assert.ok(url.includes(encodeURIComponent('#1042')));
+});
+
+test('createTemplatePayload and applyTemplateToFormValues preserve template immutability', async () => {
+  const {
+    createTemplatePayload,
+    applyTemplateToFormValues,
+    computeStockFromColors
+  } = await import('./productTemplate');
+
+  const payload = createTemplatePayload({
+    templateName: 'قالب أوفر سايز 890',
+    name: 'Yozora Printed Hoodie',
+    subtitle: 'Limited Edition',
+    category: 'oversized',
+    sectionId: 'ready_prints',
+    price: 890,
+    originalPrice: 1100,
+    description: 'قطن ميلتون تقيل 450 جرام',
+    fabric: 'قطن مصري 100%',
+    fit: 'Oversized',
+    colors: [
+      { name: 'أسود', hex: '#171717', sizesStock: { M: 5, L: 10, XL: 8, '2XL': 2 } },
+      { name: 'رمادي', hex: '#4b5563', sizesStock: { M: 3, L: 4, XL: 2, '2XL': 1 } }
+    ]
+  });
+
+  assert.deepEqual(payload.sizesStock, { M: 8, L: 14, XL: 10, '2XL': 3 });
+
+  const savedTemplate = {
+    ...payload,
+    id: 'tpl-1',
+    createdAt: '2026-12-01T00:00:00.000Z'
+  };
+
+  const formValues = applyTemplateToFormValues(savedTemplate);
+  // Mutating applied form values must NOT mutate the saved template
+  formValues.colors[0].sizesStock!.M = 999;
+  formValues.name = 'هودي جديد بصورة مختلفة';
+
+  assert.equal(savedTemplate.colors[0].sizesStock?.M, 5);
+  assert.equal(savedTemplate.name, 'Yozora Printed Hoodie');
+
+  const computed = computeStockFromColors(savedTemplate.colors);
+  assert.deepEqual(computed, { M: 8, L: 14, XL: 10, '2XL': 3 });
+});
+
+

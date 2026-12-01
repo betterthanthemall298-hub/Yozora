@@ -8,7 +8,8 @@ import {
   Copy,
   Check,
   Sparkles,
-  ExternalLink
+  ExternalLink,
+  Package
 } from 'lucide-react';
 import {
   shareToWhatsApp,
@@ -108,13 +109,17 @@ export const ProductShareModal: React.FC = () => {
         <div className="p-5 sm:p-6 overflow-y-auto space-y-5">
           {/* Product Mini Preview Card */}
           <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-stone-950/80 border border-stone-800/80">
-            <div className="w-16 h-20 rounded-xl overflow-hidden bg-stone-900 border border-stone-800 shrink-0">
-              <img
-                src={product.images?.[0] || ''}
-                alt={product.name}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
+            <div className="w-16 h-20 rounded-xl overflow-hidden bg-stone-900 border border-stone-800 shrink-0 flex items-center justify-center">
+              {product.images?.[0] ? (
+                <img
+                  src={product.images[0]}
+                  alt={product.name}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <Package className="w-6 h-6 text-stone-600" />
+              )}
             </div>
             <div className="flex-1 min-w-0">
               {product.badge && (

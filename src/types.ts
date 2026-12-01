@@ -46,6 +46,29 @@ export interface Product {
   comingSoon?: boolean; // قريباً
 }
 
+export interface ProductTemplate {
+  id: string;
+  templateName: string;
+  name: string;
+  subtitle: string;
+  category: HoodieCategory;
+  sectionId: string;
+  price: number;
+  originalPrice?: number;
+  description: string;
+  fabric?: string;
+  fit: string;
+  weightRange?: string;
+  careInstructions?: string;
+  badge?: string;
+  comingSoon?: boolean;
+  isFeatured?: boolean;
+  colors: ProductColor[];
+  sizesStock: Record<HoodieSize, number>;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export interface CartItem {
   id: string; // unique item id in cart (productId + size + color)
   productId: string;

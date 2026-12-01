@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useStore } from '../store/useStore';
 import { isComingSoon } from '../utils/product';
-import { ChevronRight, ChevronLeft } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Package } from 'lucide-react';
 
 export const HeroCoverflow: React.FC = () => {
   const { products, setSelectedProduct, setActiveView } = useStore();
@@ -156,7 +156,16 @@ export const HeroCoverflow: React.FC = () => {
                 <div
                   key={product.id}
                   id={`hero-coverflow-card-${product.id}`}
+                  role="button"
+                  tabIndex={isCenter ? 0 : -1}
+                  aria-label={isCenter ? `عرض تفاصيل ${product.name}` : `التبديل إلى ${product.name}`}
                   onClick={() => handleCardClick(product, isCenter, idx)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleCardClick(product, isCenter, idx);
+                    }
+                  }}
                   style={{
                     transform: transformStyle,
                     opacity: opacityStyle,
@@ -171,17 +180,23 @@ export const HeroCoverflow: React.FC = () => {
                   }`}
                 >
                   {/* The Image ONLY as requested */}
-                  <img
-                    src={product.images[0]}
-                    alt={product.name}
-                    loading={isCenter ? 'eager' : 'lazy'}
-                    fetchPriority={isCenter ? 'high' : 'auto'}
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    className={`w-full h-full object-cover transition-transform duration-500 ${
-                      isCenter ? 'group-hover:scale-105' : ''
-                    }`}
-                  />
+                  {product.images?.[0] ? (
+                    <img
+                      src={product.images[0]}
+                      alt={product.name}
+                      loading={isCenter ? 'eager' : 'lazy'}
+                      fetchPriority={isCenter ? 'high' : 'auto'}
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className={`w-full h-full object-cover transition-transform duration-500 ${
+                        isCenter ? 'group-hover:scale-105' : ''
+                      }`}
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-stone-600">
+                      <Package className="w-10 h-10" />
+                    </div>
+                  )}
 
                   {/* Subtle click cue on center card hover */}
                   {isCenter && (

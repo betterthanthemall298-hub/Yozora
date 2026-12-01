@@ -185,14 +185,20 @@ export const CartPage: React.FC = () => {
                 >
                   {/* Thumbnail & Info */}
                   <div className="flex items-center gap-4 min-w-0">
-                    <img
-                      src={item.product?.images?.[0] || ''}
-                      alt={item.product?.name || 'منتج'}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="w-20 h-24 sm:w-22 sm:h-26 rounded-xl object-cover border border-stone-800 bg-stone-950 shrink-0"
-                    />
+                    {item.product?.images?.[0] ? (
+                      <img
+                        src={item.product.images[0]}
+                        alt={item.product?.name || 'منتج'}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="w-20 h-24 sm:w-22 sm:h-26 rounded-xl object-cover border border-stone-800 bg-stone-950 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-20 h-24 sm:w-22 sm:h-26 rounded-xl border border-stone-800 bg-stone-950 shrink-0 flex items-center justify-center text-stone-600">
+                        <Package className="w-6 h-6" />
+                      </div>
+                    )}
                     <div className="min-w-0 space-y-1">
                       <span className="text-[10px] font-bold text-amber-500 uppercase tracking-wider block">
                         {item.product.subtitle}

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useStore } from '../store/useStore';
 import { Product, HoodieSize } from '../types';
 import { getColorSizeStock, getTotalStock } from '../utils/product';
-import { Heart, ShoppingBag, Star, Check, Share2, Eye } from 'lucide-react';
+import { Heart, ShoppingBag, Star, Check, Share2, Eye, Package } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
@@ -66,42 +66,60 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
     toggleWishlist(product.id);
   };
 
+  const activeImgSrc = product.images?.[activeImageIndex] || product.images?.[0] || '';
+
   return (
     <div
       id={`product-card-${product.id}`}
+      role="button"
+      tabIndex={0}
+      aria-label={`عرض تفاصيل ${product.name}`}
       onClick={handleCardClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleCardClick();
+        }
+      }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="group bg-stone-900/60 border border-stone-800/80 hover:border-amber-500/50 rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:shadow-2xl hover:shadow-black/70 cursor-pointer relative"
+      className="group bg-stone-900/60 border border-stone-800/80 hover:border-amber-500/50 rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:shadow-2xl hover:shadow-black/70 cursor-pointer relative focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
     >
       {/* Image Container */}
       <div className="relative aspect-[4/5] bg-stone-950 overflow-hidden">
         {isAllOutOfStock && (
           <div className="absolute inset-0 bg-black/60 backdrop-blur-[1px] flex items-center justify-center z-20 pointer-events-none">
-            <span className="px-3.5 py-1.5 rounded-xl bg-rose-600/90 text-white font-black text-xs tracking-wider shadow-lg border border-rose-500/40 animate-pulse">
+            <span className="px-3.5 py-1.5 rounded-xl bg-rose-600/90 text-white font-black text-xs tracking-wider shadow-lg border border-rose-500/40">
               نفد المخزون
             </span>
           </div>
         )}
 
-        {!imageLoaded && (
-          <div className="absolute inset-0 bg-stone-900/80 animate-pulse flex items-center justify-center pointer-events-none">
-            <div className="w-6 h-6 rounded-full border-2 border-stone-700 border-t-amber-400 animate-spin opacity-50" />
+        {activeImgSrc && !imageLoaded && (
+          <div className="absolute inset-0 bg-stone-900/80 flex items-center justify-center pointer-events-none">
+            <div className="w-6 h-6 rounded-full border-2 border-stone-700 border-t-amber-400 animate-spin opacity-60" />
           </div>
         )}
 
-        <img
-          src={product.images?.[activeImageIndex] || product.images?.[0] || ''}
-          alt={product.name}
-          loading={priority ? 'eager' : 'lazy'}
-          fetchPriority={priority ? 'high' : 'auto'}
-          decoding="async"
-          onLoad={() => setImageLoaded(true)}
-          referrerPolicy="no-referrer"
-          className={`w-full h-full object-cover transition-all duration-300 transform group-hover:scale-105 ${
-            imageLoaded ? "opacity-100" : "opacity-0"
-          }`}
-        />
+        {activeImgSrc ? (
+          <img
+            src={activeImgSrc}
+            alt={product.name}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : 'auto'}
+            decoding="async"
+            onLoad={() => setImageLoaded(true)}
+            onError={() => setImageLoaded(true)}
+            referrerPolicy="no-referrer"
+            className={`w-full h-full object-cover transition-all duration-300 transform group-hover:scale-105 ${
+              imageLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-stone-600">
+            <Package className="w-10 h-10" />
+          </div>
+        )}
 
         {/* Multiple Images Dots Indicator */}
         {product.images && product.images.length > 1 && (
@@ -131,6 +149,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
           id={`wishlist-btn-${product.id}`}
           type="button"
           onClick={handleToggleWishlist}
+          aria-label={isFav ? `إزالة ${product.name} من المفضلة` : `إضافة ${product.name} للمفضلة`}
           className={`absolute top-3 left-3 p-2 rounded-xl backdrop-blur-md border transition-all z-10 ${
             isFav
               ? 'bg-rose-950/80 border-rose-800/60 text-rose-400'
@@ -149,6 +168,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
             e.stopPropagation();
             openShareModal(product);
           }}
+          aria-label={`مشاركة ${product.name}`}
           className="absolute top-3 left-12 p-2 rounded-xl backdrop-blur-md bg-stone-950/70 border border-stone-800 text-stone-300 hover:text-amber-400 hover:border-amber-500/50 transition-all z-10"
           title="مشاركة المنتج"
         >
@@ -195,7 +215,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
             <div className="flex items-center justify-between text-[11px] text-stone-400 mb-1">
               <span>المقاس: <span className="text-amber-400 font-bold">{chosenSize}</span></span>
               {currentStock > 0 && currentStock < 5 && (
-                <span className="text-[10px] text-amber-400 font-bold animate-pulse">
+                <span className="text-[10px] text-amber-400 font-bold tabular-nums">
                   متبقي {currentStock} فقط
                 </span>
               )}
@@ -244,6 +264,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
                       id={`card-${product.id}-color-${idx}`}
                       type="button"
                       title={clr.name}
+                      aria-label={`اختيار اللون ${clr.name}`}
+                      aria-pressed={isSelected}
                       onClick={(e) => {
                         e.stopPropagation();
                         setChosenColorIndex(idx);
@@ -275,7 +297,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
         {/* Pricing and Action */}
         <div className="pt-2 border-t border-stone-800/80 flex items-center justify-between">
           <div>
-            <div className="flex items-baseline gap-2">
+            <div className="flex items-baseline gap-2 tabular-nums">
               <span className="text-base font-black text-amber-400">
                 <span className="font-mono">{product.price}</span> ج.م
               </span>

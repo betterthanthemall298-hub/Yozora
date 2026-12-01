@@ -23,7 +23,7 @@ export const ProductDetailPage: React.FC = () => {
     setActiveView,
     openShareModal,
     products,
-    setIsCartOpen
+    setIsCheckoutOpen
   } = useStore();
 
   // If no product is selected, fallback gracefully
@@ -33,6 +33,19 @@ export const ProductDetailPage: React.FC = () => {
   const [selectedSize, setSelectedSize] = useState<HoodieSize>('L');
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
+
+  const sizes: HoodieSize[] = ['M', 'L', 'XL', '2XL'];
+  const productId = product?.id;
+
+  React.useEffect(() => {
+    if (!product) return;
+    setActiveImageIndex(0);
+    setSelectedColorIndex(0);
+    setQuantity(1);
+    const defaultColor = product.colors?.[0]?.name;
+    const firstAvail = sizes.find((sz) => getColorSizeStock(product, defaultColor, sz) > 0) || 'L';
+    setSelectedSize(firstAvail);
+  }, [productId]);
 
   if (!product) {
     return (
@@ -50,22 +63,13 @@ export const ProductDetailPage: React.FC = () => {
   }
 
   const isFav = wishlist.includes(product.id);
-  const sizes: HoodieSize[] = ['M', 'L', 'XL', '2XL'];
   const colors = product.colors || [];
   const currentColor = colors[selectedColorIndex] || colors[0];
   const totalStock = getTotalStock(product);
   const isAllOutOfStock = totalStock <= 0;
   const currentStock = getColorSizeStock(product, currentColor?.name, selectedSize);
   const isCurrentOutOfStock = currentStock <= 0;
-
-  React.useEffect(() => {
-    setActiveImageIndex(0);
-    setSelectedColorIndex(0);
-    setQuantity(1);
-    const defaultColor = product.colors?.[0]?.name;
-    const firstAvail = sizes.find((sz) => getColorSizeStock(product, defaultColor, sz) > 0) || 'L';
-    setSelectedSize(firstAvail);
-  }, [product.id]);
+  const activeImageSrc = product.images?.[activeImageIndex] || product.images?.[0] || '';
 
   const handleAddToCart = () => {
     if (isCurrentOutOfStock) return;
@@ -87,7 +91,7 @@ export const ProductDetailPage: React.FC = () => {
       currentColor?.hex,
       quantity
     );
-    setIsCartOpen(true);
+    setIsCheckoutOpen(true);
   };
 
   // Recommended Products: other products in the store
@@ -133,14 +137,20 @@ export const ProductDetailPage: React.FC = () => {
           <div className="bg-stone-900/60 border border-stone-800/90 rounded-3xl p-4 sm:p-5 shadow-2xl backdrop-blur-sm space-y-4">
             {/* Main Large Image Container */}
             <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-stone-950 border border-stone-800 shadow-inner group">
-              <img
-                src={product.images[activeImageIndex] || product.images[0]}
-                alt={product.name}
-                loading="eager"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
+              {activeImageSrc ? (
+                <img
+                  src={activeImageSrc}
+                  alt={product.name}
+                  loading="eager"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-stone-600">
+                  <Package className="w-12 h-12" />
+                </div>
+              )}
               {product.badge && (
                 <div className="absolute top-4 right-4 px-3.5 py-1.5 rounded-xl bg-amber-500 text-black text-xs font-black shadow-lg">
                   {product.badge}

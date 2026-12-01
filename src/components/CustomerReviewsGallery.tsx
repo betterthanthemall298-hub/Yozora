@@ -20,6 +20,17 @@ export const CustomerReviewsGallery: React.FC = () => {
     return () => clearInterval(interval);
   }, [isPaused, total]);
 
+  useEffect(() => {
+    if (!selectedImage) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedImage(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedImage]);
+
   const handleNext = (e?: React.MouseEvent) => {
     e?.stopPropagation();
     setActiveIndex((prev) => (prev + 1) % total);
@@ -225,6 +236,9 @@ export const CustomerReviewsGallery: React.FC = () => {
       {selectedImage && (
         <div
           id="review-image-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="عرض صورة رأي العميل"
           onClick={() => setSelectedImage(null)}
           className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
@@ -232,6 +246,7 @@ export const CustomerReviewsGallery: React.FC = () => {
             id="close-review-lightbox-btn"
             type="button"
             onClick={() => setSelectedImage(null)}
+            aria-label="إغلاق الصورة"
             className="absolute top-5 right-5 p-2 rounded-full bg-stone-900 border border-stone-700 text-stone-200 hover:text-white transition-colors"
           >
             <X className="w-6 h-6" />

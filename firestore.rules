@@ -6,6 +6,7 @@ service cloud.firestore {
     }
     // Public catalog data and store configuration
     match /products/{id=**}            { allow read, write: if true; }
+    match /productTemplates/{id=**}    { allow read, write: if isAdmin(); }
     match /reviewImages/{id=**}        { allow read, write: if true; }
     match /governorates/{id=**}        { allow read, write: if true; }
     match /settings/{id=**}            { allow read, write: if true; }

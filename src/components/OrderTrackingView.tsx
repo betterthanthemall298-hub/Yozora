@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { OrderStatus, Order } from '../types';
 import { formatOrderDateTime, getOrderTimestamp } from '../utils/date';
+import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 export const OrderTrackingView: React.FC = () => {
   const { orders, products, cancelOrder, deleteOrder, openDeleteModal, settings, searchRemoteOrders, isAdminLoggedIn } = useStore();
@@ -249,14 +250,15 @@ export const OrderTrackingView: React.FC = () => {
         <div className="relative flex-1">
           <input
             id="tracking-search-input"
-            type="tel"
+            type="text"
+            inputMode="search"
             required
             placeholder="أدخل رقم الطلب (مثال: 1001) أو رقم هاتفك..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 pl-10 text-xs sm:text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500 font-mono"
+            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 pl-16 text-xs sm:text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500 font-mono"
           />
-          <Search className="w-4 h-4 text-stone-500 absolute left-3.5 top-3.5" />
+          <Search className="w-4 h-4 text-stone-500 absolute left-3.5 top-3.5 pointer-events-none" />
           {searchInput && (
             <button
               type="button"
@@ -265,11 +267,13 @@ export const OrderTrackingView: React.FC = () => {
                 setSearched(false);
                 setRemoteResults([]);
                 try {
+                  localStorage.removeItem('yozora_last_track_query');
                   localStorage.removeItem('beyond_last_track_query');
                 } catch {}
               }}
               className="absolute left-9 top-3.5 text-stone-500 hover:text-stone-300 transition-colors"
               title="مسح البحث"
+              aria-label="مسح البحث"
             >
               <X className="w-4 h-4" />
             </button>
@@ -546,9 +550,11 @@ export const OrderTrackingView: React.FC = () => {
                   {/* WhatsApp Support Button */}
                   <div className="flex justify-end pt-1">
                     <a
-                      href={`https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(
-                        `مرحباً، أستفسر بخصوص طلبي من متجر ${settings.storeName || 'Yozora'} برقم: ${order.orderNumber}`
-                      )}`}
+                      href={buildWhatsAppUrl(
+                        settings.whatsappNumber,
+                        `مرحباً، أستفسر بخصوص طلبي من متجر ${settings.storeName || 'Yozora'} برقم: ${order.orderNumber}`,
+                        settings.whatsappUrl
+                      )}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-4 py-2 rounded-xl bg-stone-950 border border-stone-800 hover:border-emerald-700/60 text-stone-300 hover:text-emerald-400 text-xs font-semibold flex items-center gap-2 transition-colors"

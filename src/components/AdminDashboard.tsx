@@ -45,9 +45,15 @@ import {
 import { authFetch } from '../lib/authFetch';
 import { AdminCustomerAnalytics } from './AdminCustomerAnalytics';
 import { AdminSectionsManager } from './AdminSectionsManager';
-import { HoodieCategory, HoodieSize, OrderStatus, Product, ProductColor, OrderItem, GovernorateShipping } from '../types';
+import { AdminProductTemplatesPanel } from './AdminProductTemplatesPanel';
+import { HoodieCategory, HoodieSize, OrderStatus, Product, ProductColor, ProductTemplate, OrderItem, GovernorateShipping } from '../types';
 import { INITIAL_GOVERNORATES } from '../data/initialData';
 import { uploadImageFile } from '../lib/imageCompressor';
+import {
+  applyTemplateToFormValues,
+  createTemplateInputFromProduct,
+  createTemplatePayload
+} from '../utils/productTemplate';
 import { getDoc, doc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import {
@@ -98,6 +104,10 @@ export const AdminDashboard: React.FC = () => {
     verifyAdminLogin,
     logoutAdmin,
     seedSampleProduct,
+    productTemplates,
+    addProductTemplate,
+    updateProductTemplate,
+    addToast,
   } = useStore();
 
   const [activeTab, setActiveTab] = useState<
@@ -154,6 +164,7 @@ export const AdminDashboard: React.FC = () => {
 
   // Add Product Form States
   const [showAddProduct, setShowAddProduct] = useState(false);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
   const [pName, setPName] = useState('');
   const [pSubtitle, setPSubtitle] = useState('');
   const [pCategory, setPCategory] = useState<HoodieCategory>('oversized');
@@ -166,6 +177,7 @@ export const AdminDashboard: React.FC = () => {
   const [pFit, setPFit] = useState('أوفر سايز مريح (Dropped Shoulder)');
   const [pWeightRange, setPWeightRange] = useState('مناسب لوزن 60 حتى 110 كجم');
   const [pCare, setPCare] = useState('غسيل آلي بماء بارد (30 درجة)');
+  const [pBadge, setPBadge] = useState('');
   const [pStockM] = useState(15);
   const [pStockL] = useState(25);
   const [pStockXL] = useState(20);
@@ -496,7 +508,11 @@ export const AdminDashboard: React.FC = () => {
     const trimmed = pNewColorName.trim();
     if (!trimmed) return;
     if (pColors.some((c) => c.name.trim().toLowerCase() === trimmed.toLowerCase())) {
-      alert(`اللون «${trimmed}» مضاف بالفعل، يمكنك تعديل مخزونه مباشرة.`);
+      addToast({
+        type: 'error',
+        title: 'اللون مضاف بالفعل',
+        description: `اللون «${trimmed}» موجود بالفعل، يمكنك تعديل مخزونه مباشرة.`
+      });
       return;
     }
     setPColors((prev) => [
@@ -544,9 +560,98 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleCreateProduct = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!pName.trim() || !pDescription.trim()) return;
+  const handleApplyTemplate = (template: ProductTemplate) => {
+    const values = applyTemplateToFormValues(template, sections[0]?.id || 'ready_prints');
+    setSelectedTemplateId(template.id);
+    setPName(values.name);
+    setPSubtitle(values.subtitle);
+    setPCategory(values.category);
+    setPSectionId(values.sectionId);
+    setPPrice(values.price);
+    setPOriginalPrice(values.originalPrice);
+    setPDescription(values.description);
+    setPFabric(values.fabric);
+    setPFit(values.fit);
+    setPWeightRange(values.weightRange);
+    setPCare(values.careInstructions);
+    setPBadge(values.badge);
+    setPComingSoon(values.comingSoon);
+    setPColors(values.colors);
+    setUploadedProductImages([]);
+    addToast({
+      type: 'success',
+      title: `تم تطبيق القالب "${template.templateName}"`,
+      description: 'قم برفع صورة المنتج الجديد واضغط «نشر الهودي» — القالب سيظل محفوظاً.'
+    });
+  };
+
+  const handleSaveFormAsNewTemplate = async (templateName: string) => {
+    const defaultSectionId = sections[0]?.id || 'ready_prints';
+    const payload = createTemplatePayload(
+      {
+        templateName,
+        name: pName.trim() || templateName,
+        subtitle: pSubtitle,
+        category: pCategory,
+        sectionId: pSectionId || defaultSectionId,
+        price: Number(pPrice) || 0,
+        originalPrice: pOriginalPrice !== '' && Number(pOriginalPrice) > 0 ? Number(pOriginalPrice) : undefined,
+        description: pDescription,
+        fabric: pFabric,
+        fit: pFit,
+        weightRange: pWeightRange,
+        careInstructions: pCare,
+        badge: pBadge,
+        comingSoon: pComingSoon,
+        colors: pColors
+      },
+      defaultSectionId
+    );
+    const created = await addProductTemplate(payload);
+    setSelectedTemplateId(created.id);
+  };
+
+  const handleUpdateSelectedTemplate = async (template: ProductTemplate) => {
+    const defaultSectionId = sections[0]?.id || 'ready_prints';
+    const payload = createTemplatePayload(
+      {
+        templateName: template.templateName,
+        name: pName.trim() || template.name,
+        subtitle: pSubtitle,
+        category: pCategory,
+        sectionId: pSectionId || defaultSectionId,
+        price: Number(pPrice) || 0,
+        originalPrice: pOriginalPrice !== '' && Number(pOriginalPrice) > 0 ? Number(pOriginalPrice) : undefined,
+        description: pDescription,
+        fabric: pFabric,
+        fit: pFit,
+        weightRange: pWeightRange,
+        careInstructions: pCare,
+        badge: pBadge,
+        comingSoon: pComingSoon,
+        colors: pColors
+      },
+      defaultSectionId
+    );
+    await updateProductTemplate(template.id, payload);
+  };
+
+  const handleSaveProductAsTemplate = async (product: Product) => {
+    const defaultSectionId = sections[0]?.id || 'ready_prints';
+    const input = createTemplateInputFromProduct(product);
+    const payload = createTemplatePayload(input, defaultSectionId);
+    await addProductTemplate(payload);
+  };
+
+  const publishProductFromForm = async (keepFormWithTemplate: boolean) => {
+    if (!pName.trim() || !pDescription.trim()) {
+      addToast({
+        type: 'error',
+        title: 'بيانات ناقصة',
+        description: 'يرجى إدخال اسم الهودي والوصف قبل النشر.'
+      });
+      return;
+    }
     setIsSavingProduct(true);
     try {
       const imagesToUse =
@@ -587,22 +692,31 @@ export const AdminDashboard: React.FC = () => {
         ],
         images: imagesToUse,
         isFeatured: true,
-        badge: pComingSoon ? 'قريباً' : 'الأكثر طلباً',
+        badge: pComingSoon ? 'قريباً' : (pBadge.trim() || 'الأكثر طلباً'),
         comingSoon: pComingSoon
       });
 
-      setPName('');
-      setPSubtitle('');
-      setPDescription('');
-      setPOriginalPrice('');
       setUploadedProductImages([]);
-      setPComingSoon(false);
-      setShowAddProduct(false);
+      if (!keepFormWithTemplate) {
+        setPName('');
+        setPSubtitle('');
+        setPDescription('');
+        setPOriginalPrice('');
+        setPBadge('');
+        setPComingSoon(false);
+        setSelectedTemplateId(null);
+        setShowAddProduct(false);
+      }
     } catch (err) {
       console.error('Error saving product:', err);
     } finally {
       setIsSavingProduct(false);
     }
+  };
+
+  const handleCreateProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await publishProductFromForm(false);
   };
 
   const handleStartEditProduct = (product: Product) => {
@@ -684,7 +798,11 @@ export const AdminDashboard: React.FC = () => {
     const trimmed = newColorName.trim();
     if (!trimmed) return;
     if (editColors.some((c) => c.name.trim().toLowerCase() === trimmed.toLowerCase())) {
-      alert(`اللون «${trimmed}» مضاف بالفعل لهذا المنتج، يمكنك تعديل كمياته مباشرة.`);
+      addToast({
+        type: 'error',
+        title: 'اللون مضاف بالفعل',
+        description: `اللون «${trimmed}» موجود بالفعل لهذا المنتج، يمكنك تعديل كمياته مباشرة.`
+      });
       return;
     }
     setEditColors((prev) => [
@@ -1212,13 +1330,32 @@ export const AdminDashboard: React.FC = () => {
             </button>
           </div>
 
-          {/* Add Product Form with Local Device Upload */}
+          {/* Add Product Form with Hoodie Templates & Local Device Upload */}
           {showAddProduct && (
             <form
               onSubmit={handleCreateProduct}
-              className="bg-stone-900 border border-stone-800 rounded-2xl p-5 sm:p-6 space-y-4 animate-in fade-in"
+              className="bg-stone-900 border border-stone-800 rounded-2xl p-5 sm:p-6 space-y-5 animate-in fade-in"
             >
-              <h4 className="text-sm font-bold text-amber-400">إضافة قطعة هودي جديدة</h4>
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-sm font-bold text-amber-400">إضافة قطعة هودي جديدة</h4>
+                {selectedTemplateId && (
+                  <span className="text-[11px] text-emerald-400 font-bold">
+                    تعبئة سريعة من القالب (القالب يظل محفوظاً)
+                  </span>
+                )}
+              </div>
+
+              <AdminProductTemplatesPanel
+                templates={productTemplates}
+                sections={sections}
+                selectedTemplateId={selectedTemplateId}
+                onApplyTemplate={handleApplyTemplate}
+                onSaveAsNewTemplate={handleSaveFormAsNewTemplate}
+                onUpdateSelectedTemplate={handleUpdateSelectedTemplate}
+                onClearSelection={() => setSelectedTemplateId(null)}
+                onFocusImageUpload={() => productFileInputRef.current?.click()}
+              />
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs text-stone-400 mb-1">اسم الهودي</label>
@@ -1592,13 +1729,23 @@ export const AdminDashboard: React.FC = () => {
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-stone-800">
+              <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-stone-800">
                 <button
                   type="button"
                   onClick={() => setShowAddProduct(false)}
                   className="px-4 py-2 rounded-xl bg-stone-800 text-stone-400 hover:text-white text-xs font-medium"
                 >
                   إلغاء
+                </button>
+                <button
+                  id="admin-publish-and-reuse-template-btn"
+                  type="button"
+                  disabled={isSavingProduct || isProcessingImages}
+                  onClick={() => publishProductFromForm(true)}
+                  className="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/40 disabled:opacity-50 text-amber-300 font-bold text-xs flex items-center gap-1.5 transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>نشر وإضافة آخر بنفس المواصفات</span>
                 </button>
                 <button
                   id="admin-submit-new-product-btn"
@@ -1719,12 +1866,18 @@ export const AdminDashboard: React.FC = () => {
                       return (
                         <tr key={p.id} className="hover:bg-stone-900/90 transition-colors">
                           <td className="p-3.5 flex items-center gap-3">
-                            <img
-                              src={p.images[0]}
-                              alt={p.name}
-                              referrerPolicy="no-referrer"
-                              className="w-12 h-14 rounded-lg object-cover border border-stone-800 bg-stone-950 shrink-0"
-                            />
+                            {p.images?.[0] ? (
+                              <img
+                                src={p.images[0]}
+                                alt={p.name}
+                                referrerPolicy="no-referrer"
+                                className="w-12 h-14 rounded-lg object-cover border border-stone-800 bg-stone-950 shrink-0"
+                              />
+                            ) : (
+                              <div className="w-12 h-14 rounded-lg border border-stone-800 bg-stone-950 shrink-0 flex items-center justify-center text-stone-600">
+                                <ImageIcon className="w-4 h-4" />
+                              </div>
+                            )}
                             <div>
                               <p className="font-bold text-stone-200">
                                 {p.name}
@@ -1779,7 +1932,17 @@ export const AdminDashboard: React.FC = () => {
                             ) : null}
                           </td>
                           <td className="p-3.5 text-center">
-                            <div className="inline-flex items-center gap-2 justify-center">
+                            <div className="inline-flex items-center gap-1.5 justify-center flex-wrap">
+                              <button
+                                id={`admin-save-template-from-product-${p.id}`}
+                                type="button"
+                                onClick={() => handleSaveProductAsTemplate(p)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 hover:border-amber-500/40 transition-colors text-xs font-semibold"
+                                title="حفظ مواصفات هذا الهودي كقالب جاهز"
+                              >
+                                <Save className="w-3.5 h-3.5 text-amber-400" />
+                                <span>حفظ كقالب</span>
+                              </button>
                               <button
                                 id={`admin-edit-product-btn-${p.id}`}
                                 type="button"
@@ -3099,7 +3262,11 @@ export const AdminDashboard: React.FC = () => {
                   const trimmed = newGovName.trim();
                   if (!trimmed) return;
                   if (editableGovernorates.some((g) => g.name === trimmed)) {
-                    alert('هذه المنطقة موجودة بالفعل في القائمة.');
+                    addToast({
+                      type: 'error',
+                      title: 'المنطقة موجودة بالفعل',
+                      description: `منطقة «${trimmed}» مسجلة بالفعل في قائمة الشحن.`
+                    });
                     return;
                   }
                   setEditableGovernorates((prev) => [
