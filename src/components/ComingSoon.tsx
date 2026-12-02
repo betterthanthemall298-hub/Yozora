@@ -39,7 +39,7 @@ export const ComingSoon: React.FC = () => {
             <span className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-10 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-stone-950/90 border border-stone-700 text-stone-100 text-[10px] font-black">
               قريباً
             </span>
-            <div className="aspect-[4/5] bg-stone-950">
+            <div className="aspect-square bg-stone-950">
               {p.images?.[0] && (
                 <img
                   src={p.images[0]}

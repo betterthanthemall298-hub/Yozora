@@ -142,7 +142,7 @@ export const ProductDetailPage: React.FC = () => {
         <div className="lg:col-span-6">
           <div className="bg-stone-900/60 border border-stone-800/90 rounded-3xl p-4 sm:p-5 shadow-2xl backdrop-blur-sm space-y-4">
             {/* Main Large Image Container */}
-            <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-stone-950 border border-stone-800 shadow-inner group">
+            <div className="relative aspect-square rounded-2xl overflow-hidden bg-stone-950 border border-stone-800 shadow-inner group">
               {activeImageSrc ? (
                 <img
                   src={activeImageSrc}
@@ -177,7 +177,7 @@ export const ProductDetailPage: React.FC = () => {
                       key={idx}
                       type="button"
                       onClick={() => setActiveImageIndex(idx)}
-                      className={`relative w-20 h-24 rounded-xl overflow-hidden border-2 transition-all shrink-0 bg-stone-950 ${
+                      className={`relative w-20 h-20 aspect-square rounded-xl overflow-hidden border-2 transition-all shrink-0 bg-stone-950 ${
                         activeImageIndex === idx
                           ? 'border-stone-200 shadow-md shadow-black/60 scale-105 ring-2 ring-white/20'
                           : 'border-stone-800 opacity-60 hover:opacity-100 hover:border-stone-700'

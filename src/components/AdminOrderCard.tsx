@@ -44,7 +44,7 @@ const OrderItemInlineRow: React.FC<{
     <div className="bg-stone-950/90 border border-stone-800 rounded-2xl p-3 sm:p-3.5 flex gap-3 sm:gap-4 items-start">
       {/* Large Clear Product Image right inside the card */}
       <div className="shrink-0 space-y-1.5">
-        <div className="w-24 h-28 sm:w-28 sm:h-32 rounded-xl overflow-hidden border border-stone-700/80 bg-stone-900 shadow-md">
+        <div className="w-24 h-24 sm:w-28 sm:h-28 aspect-square rounded-xl overflow-hidden border border-stone-700/80 bg-stone-900 shadow-md">
           {displayedImg ? (
             <img
               src={displayedImg}

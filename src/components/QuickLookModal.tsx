@@ -147,7 +147,7 @@ export const QuickLookModal: React.FC = () => {
           {/* Images Section */}
           <div className="p-4 sm:p-6 bg-stone-950 flex flex-col justify-between gap-3 border-b md:border-b-0 md:border-l border-stone-800/80">
             {/* Main Image Frame */}
-            <div className="w-full aspect-[4/5] rounded-2xl overflow-hidden bg-stone-900 border border-stone-800/90 relative group">
+            <div className="w-full aspect-square rounded-2xl overflow-hidden bg-stone-900 border border-stone-800/90 relative group">
               {activeImgSrc ? (
                 <img
                   src={activeImgSrc}
@@ -211,7 +211,7 @@ export const QuickLookModal: React.FC = () => {
                     id={`quick-look-thumb-${idx}`}
                     type="button"
                     onClick={() => setActiveImageIndex(idx)}
-                    className={`w-14 sm:w-16 h-18 rounded-xl overflow-hidden border-2 shrink-0 transition-all ${
+                    className={`w-16 h-16 aspect-square rounded-xl overflow-hidden border-2 shrink-0 transition-all ${
                       activeImageIndex === idx
                         ? 'border-stone-200 scale-105 shadow-md shadow-black/60'
                         : 'border-stone-800 opacity-60 hover:opacity-100'

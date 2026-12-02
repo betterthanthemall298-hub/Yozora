@@ -93,8 +93,8 @@ export const HeroCoverflow: React.FC = () => {
           </h2>
         </div>
 
-        {/* 3D Stretched Infinite Coverflow Stage - Comfortable height on mobile & enlarged on desktop */}
-        <div className="relative max-w-5xl mx-auto h-[300px] sm:h-[490px] md:h-[540px] flex items-center justify-center [perspective:1200px] touch-pan-y">
+        {/* 3D Stretched Infinite Coverflow Stage - Sized for 1:1 square cards */}
+        <div className="relative max-w-5xl mx-auto h-[255px] sm:h-[385px] md:h-[435px] flex items-center justify-center [perspective:1200px] touch-pan-y">
           {/* Navigation Controls - Hidden on mobile (swipe only) */}
           <button
             id="coverflow-prev-btn"
@@ -173,7 +173,7 @@ export const HeroCoverflow: React.FC = () => {
                     willChange: 'transform, opacity',
                     transition: 'transform 450ms cubic-bezier(0.25, 1, 0.5, 1), opacity 450ms ease-out'
                   }}
-                  className={`absolute w-[210px] sm:w-[325px] md:w-[370px] aspect-[4/5] rounded-2xl overflow-hidden bg-stone-900 border cursor-pointer group shadow-2xl ${
+                  className={`absolute w-[210px] sm:w-[325px] md:w-[370px] aspect-square rounded-2xl overflow-hidden bg-stone-900 border cursor-pointer group shadow-2xl ${
                     isCenter
                       ? 'border-stone-400/70 shadow-black/90 ring-1 ring-white/20'
                       : 'border-stone-800 shadow-black/60'

@@ -192,10 +192,10 @@ export const CartPage: React.FC = () => {
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="w-20 h-24 sm:w-22 sm:h-26 rounded-xl object-cover border border-stone-800 bg-stone-950 shrink-0"
+                        className="w-20 h-20 sm:w-24 sm:h-24 aspect-square rounded-xl object-cover border border-stone-800 bg-stone-950 shrink-0"
                       />
                     ) : (
-                      <div className="w-20 h-24 sm:w-22 sm:h-26 rounded-xl border border-stone-800 bg-stone-950 shrink-0 flex items-center justify-center text-stone-600">
+                      <div className="w-20 h-20 sm:w-24 sm:h-24 aspect-square rounded-xl border border-stone-800 bg-stone-950 shrink-0 flex items-center justify-center text-stone-600">
                         <Package className="w-6 h-6" />
                       </div>
                     )}

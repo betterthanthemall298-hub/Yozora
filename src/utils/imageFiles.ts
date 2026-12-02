@@ -115,3 +115,37 @@ export async function processImageBatch<T>(
 
   return { results, failedCount };
 }
+
+export interface SquareCropRect {
+  sx: number;
+  sy: number;
+  sw: number;
+  sh: number;
+  targetSize: number;
+}
+
+/**
+ * Computes a centered 1:1 square source crop rectangle and square output dimension.
+ * Guarantees exact width === height output for saved product images.
+ */
+export function computeSquareCropRect(
+  originalWidth: number,
+  originalHeight: number,
+  maxDimension = 1200
+): SquareCropRect {
+  const safeW = Math.max(1, Math.round(originalWidth));
+  const safeH = Math.max(1, Math.round(originalHeight));
+  const safeMax = Math.max(1, Math.round(maxDimension));
+  const cropSide = Math.min(safeW, safeH);
+  const sx = Math.floor((safeW - cropSide) / 2);
+  const sy = Math.floor((safeH - cropSide) / 2);
+  const targetSize = Math.min(safeMax, cropSide);
+  return {
+    sx,
+    sy,
+    sw: cropSide,
+    sh: cropSide,
+    targetSize
+  };
+}
+

@@ -89,7 +89,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
       className="group bg-stone-900/60 border border-stone-800/80 hover:border-stone-500/80 rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:shadow-2xl hover:shadow-black/70 cursor-pointer relative focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400"
     >
       {/* Image Container */}
-      <div className="relative aspect-[4/5] bg-stone-950 overflow-hidden">
+      <div className="relative aspect-square bg-stone-950 overflow-hidden">
         {isAllOutOfStock && (
           <div className="absolute inset-0 bg-black/60 backdrop-blur-[1px] flex items-center justify-center z-20 pointer-events-none">
             <span className="px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-xl bg-rose-600/90 text-white font-black text-[10px] sm:text-xs tracking-wider shadow-lg border border-rose-500/40">

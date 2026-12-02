@@ -466,7 +466,7 @@ export const OrderTrackingView: React.FC = () => {
                                   src={itemImg}
                                   alt={item.productName}
                                   referrerPolicy="no-referrer"
-                                  className="w-14 h-16 rounded-xl object-cover border border-stone-700/80 shrink-0"
+                                  className="w-14 h-14 aspect-square rounded-xl object-cover border border-stone-700/80 shrink-0"
                                 />
                               ) : null}
                               <div>

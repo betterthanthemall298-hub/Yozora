@@ -6,6 +6,11 @@
  */
 import { storage } from "./firebase";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { computeSquareCropRect } from "../utils/imageFiles";
+
+export interface ImageProcessOptions {
+  square?: boolean;
+}
 
 // Remove any legacy local storage flag that previously locked out storage
 if (typeof window !== 'undefined') {
@@ -16,14 +21,15 @@ if (typeof window !== 'undefined') {
 
 /**
  * High-performance image processor for Beyond Store.
- * Delivers razor-sharp Retina/Full-HD clarity (1440px max dimension)
- * with lightweight modern WebP compression (0.82 quality, ~80KB-120KB per image).
+ * Delivers razor-sharp Retina/Full-HD clarity (1440px max dimension, or 1:1 square when options.square is true)
+ * with lightweight modern WebP compression (~80KB-120KB per image).
  * Prevents site heaviness while keeping fabric textures and prints crystal clear.
  */
 export async function compressImageFile(
   file: File,
   maxDimension = 1440,
-  quality = 0.82
+  quality = 0.82,
+  options?: ImageProcessOptions
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     // If SVG or animated GIF, read as data URL directly without modification
@@ -41,12 +47,14 @@ export async function compressImageFile(
       img.onload = () => {
         const originalWidth = img.naturalWidth || img.width;
         const originalHeight = img.naturalHeight || img.height;
+        const forceSquare = Boolean(options?.square);
 
-        // If the file is already small (under 120KB) and fits within dimensions,
+        // If the file is already small (under 120KB) and matches shape/dimensions,
         // preserve original bytes
         if (
           originalWidth <= maxDimension &&
           originalHeight <= maxDimension &&
+          (!forceSquare || originalWidth === originalHeight) &&
           file.size <= 120 * 1024 &&
           (file.type === 'image/webp' || file.type === 'image/jpeg')
         ) {
@@ -54,23 +62,7 @@ export async function compressImageFile(
           return;
         }
 
-        let width = originalWidth;
-        let height = originalHeight;
-
-        // Scale down smoothly to 1440px (Full HD Retina) if exceeding
-        if (width > maxDimension || height > maxDimension) {
-          if (width > height) {
-            height = Math.round((height * maxDimension) / width);
-            width = maxDimension;
-          } else {
-            width = Math.round((width * maxDimension) / height);
-            height = maxDimension;
-          }
-        }
-
         const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
         const ctx = canvas.getContext("2d", { alpha: true });
         if (!ctx) {
           resolve(readerEvent.target?.result as string);
@@ -80,7 +72,35 @@ export async function compressImageFile(
         // High quality bicubic filtering
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(img, 0, 0, width, height);
+
+        if (forceSquare) {
+          const { sx, sy, sw, sh, targetSize } = computeSquareCropRect(
+            originalWidth,
+            originalHeight,
+            maxDimension
+          );
+          canvas.width = targetSize;
+          canvas.height = targetSize;
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetSize, targetSize);
+        } else {
+          let width = originalWidth;
+          let height = originalHeight;
+
+          // Scale down smoothly to maxDimension if exceeding
+          if (width > maxDimension || height > maxDimension) {
+            if (width > height) {
+              height = Math.round((height * maxDimension) / width);
+              width = maxDimension;
+            } else {
+              width = Math.round((width * maxDimension) / height);
+              height = maxDimension;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          ctx.drawImage(img, 0, 0, width, height);
+        }
 
         // Convert to WebP first with crisp fidelity (0.82)
         let dataUrl = canvas.toDataURL("image/webp", quality);
@@ -132,9 +152,10 @@ function dataUrlToBlob(dataUrl: string): Blob {
 export async function uploadImageFile(
   file: File,
   maxDimension = 1440,
-  quality = 0.82
+  quality = 0.82,
+  options?: ImageProcessOptions
 ): Promise<string> {
-  const compressed = await compressImageFile(file, maxDimension, quality);
+  const compressed = await compressImageFile(file, maxDimension, quality, options);
 
   // 1. Upload to backend /api/upload-image for instant static serving and 30-day browser caching
   try {

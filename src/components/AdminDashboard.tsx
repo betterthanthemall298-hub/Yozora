@@ -499,7 +499,7 @@ export const AdminDashboard: React.FC = () => {
     try {
       const { results, failedCount } = await processImageBatch(
         files,
-        (file) => uploadImageFile(file, 1440, 0.82),
+        (file) => uploadImageFile(file, 1200, 0.84, { square: true }),
         {
           concurrency: 3,
           onProgress: (done, total) => setImageUploadProgress({ done, total })
@@ -834,7 +834,7 @@ export const AdminDashboard: React.FC = () => {
     try {
       const { results, failedCount } = await processImageBatch(
         files,
-        (file) => uploadImageFile(file, 1440, 0.82),
+        (file) => uploadImageFile(file, 1200, 0.84, { square: true }),
         {
           concurrency: 3,
           onProgress: (done, total) => setImageUploadProgress({ done, total })
@@ -1534,7 +1534,7 @@ export const AdminDashboard: React.FC = () => {
                     isProcessing={isProcessingImages}
                     progress={imageUploadProgress}
                     title="اسحب صور الهودي وأفلتها هنا دفعة واحدة"
-                    subtitle="أو اضغط لاختيار عدة صور من جهازك في نفس الوقت — تُحفظ بدقة Full HD"
+                    subtitle="أو اضغط لاختيار عدة صور من جهازك في نفس الوقت — تُحفظ كمربع 1:1 بدقة عالية"
                     buttonLabel="اختر صوراً متعددة من جهازك"
                     onFilesSelected={processAddProductImageFiles}
                     onRejectedFiles={handleRejectedDroppedFiles}
@@ -1544,7 +1544,7 @@ export const AdminDashboard: React.FC = () => {
                         {uploadedProductImages.map((img, idx) => (
                           <div
                             key={`${idx}-${img.slice(0, 24)}`}
-                            className="relative aspect-[3/4] rounded-xl overflow-hidden border border-stone-700 bg-stone-950 group"
+                            className="relative aspect-square rounded-xl overflow-hidden border border-stone-700 bg-stone-950 group"
                           >
                             <img
                               src={img}
@@ -2016,10 +2016,10 @@ export const AdminDashboard: React.FC = () => {
                                 src={p.images[0]}
                                 alt={p.name}
                                 referrerPolicy="no-referrer"
-                                className="w-12 h-14 rounded-lg object-cover border border-stone-800 bg-stone-950 shrink-0"
+                                className="w-12 h-12 aspect-square rounded-lg object-cover border border-stone-800 bg-stone-950 shrink-0"
                               />
                             ) : (
-                              <div className="w-12 h-14 rounded-lg border border-stone-800 bg-stone-950 shrink-0 flex items-center justify-center text-stone-600">
+                              <div className="w-12 h-12 aspect-square rounded-lg border border-stone-800 bg-stone-950 shrink-0 flex items-center justify-center text-stone-600">
                                 <ImageIcon className="w-4 h-4" />
                               </div>
                             )}
@@ -4384,7 +4384,7 @@ export const AdminDashboard: React.FC = () => {
                     isProcessing={isProcessingImages}
                     progress={imageUploadProgress}
                     title="اسحب وأفلت صوراً جديدة هنا لإضافتها معاً"
-                    subtitle="يمكنك سحب عدة صور في نفس الوقت أو الضغط لاختيارها من جهازك"
+                    subtitle="يمكنك سحب عدة صور في نفس الوقت أو الضغط لاختيارها من جهازك — تُحفظ كمربع 1:1"
                     onFilesSelected={processEditProductImageFiles}
                     onRejectedFiles={handleRejectedDroppedFiles}
                   >
@@ -4393,7 +4393,7 @@ export const AdminDashboard: React.FC = () => {
                         {editImages.map((img, idx) => (
                           <div
                             key={`${idx}-${img.slice(0, 24)}`}
-                            className="relative aspect-[3/4] rounded-xl overflow-hidden border border-stone-800 bg-stone-950 group shadow-sm"
+                            className="relative aspect-square rounded-xl overflow-hidden border border-stone-800 bg-stone-950 group shadow-sm"
                           >
                             <img
                               src={img}

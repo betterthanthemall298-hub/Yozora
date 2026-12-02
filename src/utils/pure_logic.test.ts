@@ -551,6 +551,51 @@ test('filterImageFiles, dataTransferHasFiles, moveItemInArray, and processImageB
   assert.deepEqual(progressUpdates[2], [3, 3]);
 });
 
+test('computeSquareCropRect computes centered 1:1 square crop and bounded target size', async () => {
+  const { computeSquareCropRect } = await import('./imageFiles');
+
+  // Landscape 1920x1080 -> centered 1080x1080 crop
+  const landscape = computeSquareCropRect(1920, 1080, 1200);
+  assert.deepEqual(landscape, {
+    sx: 420,
+    sy: 0,
+    sw: 1080,
+    sh: 1080,
+    targetSize: 1080
+  });
+
+  // Portrait 1080x1350 -> centered 1080x1080 crop
+  const portrait = computeSquareCropRect(1080, 1350, 1200);
+  assert.deepEqual(portrait, {
+    sx: 0,
+    sy: 135,
+    sw: 1080,
+    sh: 1080,
+    targetSize: 1080
+  });
+
+  // Oversized portrait 2000x3000 with maxDimension 1200 -> 2000x2000 source scaled to 1200x1200
+  const oversized = computeSquareCropRect(2000, 3000, 1200);
+  assert.deepEqual(oversized, {
+    sx: 0,
+    sy: 500,
+    sw: 2000,
+    sh: 2000,
+    targetSize: 1200
+  });
+
+  // Already square 900x900 -> kept at 900x900
+  const square = computeSquareCropRect(900, 900, 1200);
+  assert.deepEqual(square, {
+    sx: 0,
+    sy: 0,
+    sw: 900,
+    sh: 900,
+    targetSize: 900
+  });
+});
+
+
 
 
 
