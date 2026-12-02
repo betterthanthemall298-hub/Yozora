@@ -39,16 +39,20 @@ import {
   Sparkles,
   Users,
   UserPlus,
-  Layers
+  Layers,
+  ChevronRight,
+  ChevronLeft
 } from 'lucide-react';
 import { authFetch } from '../lib/authFetch';
 import { AdminCustomerAnalytics } from './AdminCustomerAnalytics';
 import { AdminSectionsManager } from './AdminSectionsManager';
 import { AdminProductTemplatesPanel } from './AdminProductTemplatesPanel';
 import { AdminOrderCard } from './AdminOrderCard';
+import { ImageDropzone } from './ImageDropzone';
 import { HoodieCategory, HoodieSize, OrderStatus, Product, ProductColor, ProductTemplate, GovernorateShipping } from '../types';
 import { INITIAL_GOVERNORATES } from '../data/initialData';
 import { uploadImageFile } from '../lib/imageCompressor';
+import { dataTransferHasFiles, moveItemInArray, processImageBatch } from '../utils/imageFiles';
 import {
   applyTemplateToFormValues,
   createTemplateInputFromProduct,
@@ -151,6 +155,7 @@ export const AdminDashboard: React.FC = () => {
 
   // Image Processing & Product Submitting States
   const [isProcessingImages, setIsProcessingImages] = useState(false);
+  const [imageUploadProgress, setImageUploadProgress] = useState<{ done: number; total: number } | null>(null);
   const [isSavingProduct, setIsSavingProduct] = useState(false);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
 
@@ -322,6 +327,22 @@ export const AdminDashboard: React.FC = () => {
     setNewUsername(adminCredentials.username || 'admin');
   }, [adminCredentials.username]);
 
+  // Prevent browser from accidentally navigating away if a dropped file misses a dropzone slightly
+  useEffect(() => {
+    if (!isAdminLoggedIn || typeof window === 'undefined') return;
+    const preventWindowFileDrop = (e: DragEvent) => {
+      if (dataTransferHasFiles(e.dataTransfer)) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener('dragover', preventWindowFileDrop);
+    window.addEventListener('drop', preventWindowFileDrop);
+    return () => {
+      window.removeEventListener('dragover', preventWindowFileDrop);
+      window.removeEventListener('drop', preventWindowFileDrop);
+    };
+  }, [isAdminLoggedIn]);
+
   const fetchAdminUsers = async () => {
     setIsLoadingAdminUsers(true);
     try {
@@ -462,25 +483,56 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  // Device file upload handler for product images
-  const handleProductImageUploadFromDevice = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  const handleRejectedDroppedFiles = (rejectedCount: number) => {
+    addToast({
+      type: 'error',
+      title: 'ملفات غير مدعومة',
+      description: `تم تجاهل ${rejectedCount} ملف لأنها ليست صوراً صالحة.`
+    });
+  };
+
+  // Multi-image batch processor for Add Product form (works from drag-and-drop or file picker)
+  const processAddProductImageFiles = async (files: File[]) => {
+    if (files.length === 0) return;
     setIsProcessingImages(true);
+    setImageUploadProgress({ done: 0, total: files.length });
     try {
-      const fileList = Array.from(files) as File[];
-      const uploadedList = await Promise.all(fileList.map((f) => uploadImageFile(f, 1440, 0.82)));
-      setUploadedProductImages((prev) => [...prev, ...uploadedList]);
+      const { results, failedCount } = await processImageBatch(
+        files,
+        (file) => uploadImageFile(file, 1440, 0.82),
+        {
+          concurrency: 3,
+          onProgress: (done, total) => setImageUploadProgress({ done, total })
+        }
+      );
+      if (results.length > 0) {
+        setUploadedProductImages((prev) => [...prev, ...results]);
+        addToast({
+          type: 'success',
+          title: results.length === 1 ? 'تم إضافة الصورة بنجاح' : `تم إضافة ${results.length} صور بنجاح`
+        });
+      }
+      if (failedCount > 0) {
+        addToast({
+          type: 'error',
+          title: 'تعذر معالجة بعض الصور',
+          description: `فشل رفع ${failedCount} صورة، يرجى المحاولة مرة أخرى.`
+        });
+      }
     } catch (err) {
-      console.error('Failed to process product image:', err);
+      console.error('Failed to process product images:', err);
     } finally {
       setIsProcessingImages(false);
-      e.target.value = '';
+      setImageUploadProgress(null);
     }
   };
 
   const removeUploadedProductImage = (indexToRemove: number) => {
     setUploadedProductImages((prev) => prev.filter((_, idx) => idx !== indexToRemove));
+  };
+
+  const moveUploadedProductImage = (fromIdx: number, toIdx: number) => {
+    setUploadedProductImages((prev) => moveItemInArray(prev, fromIdx, toIdx));
   };
 
   const handleUpdatePColorSizeStock = (colorIdx: number, size: HoodieSize, val: number) => {
@@ -534,23 +586,39 @@ export const AdminDashboard: React.FC = () => {
     setPColors((prev) => prev.filter((_, idx) => idx !== indexToRemove));
   };
 
-  // Device file upload handler for review screenshots
-  const handleReviewImageUploadFromDevice = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  // Multi-image batch processor for review screenshots (works from drag-and-drop or file picker)
+  const processReviewImageFiles = async (files: File[]) => {
+    if (files.length === 0) return;
     setIsProcessingImages(true);
+    setImageUploadProgress({ done: 0, total: files.length });
     try {
-      const fileList = Array.from(files) as File[];
-      const uploadedList = await Promise.all(fileList.map((f) => uploadImageFile(f, 1440, 0.82)));
-      for (const uploaded of uploadedList) {
-        await addReviewImage(uploaded, reviewCaption.trim() || undefined);
+      const { results, failedCount } = await processImageBatch(
+        files,
+        (file) => uploadImageFile(file, 1440, 0.82),
+        {
+          concurrency: 3,
+          onProgress: (done, total) => setImageUploadProgress({ done, total })
+        }
+      );
+      const caption = reviewCaption.trim() || undefined;
+      for (const uploaded of results) {
+        await addReviewImage(uploaded, caption);
       }
-      setReviewCaption('');
+      if (results.length > 0) {
+        setReviewCaption('');
+      }
+      if (failedCount > 0) {
+        addToast({
+          type: 'error',
+          title: 'تعذر رفع بعض اللقطات',
+          description: `فشل رفع ${failedCount} صورة.`
+        });
+      }
     } catch (err) {
-      console.error('Failed to process review image:', err);
+      console.error('Failed to process review images:', err);
     } finally {
       setIsProcessingImages(false);
-      e.target.value = '';
+      setImageUploadProgress(null);
     }
   };
 
@@ -759,24 +827,47 @@ export const AdminDashboard: React.FC = () => {
     setNewColorStock2XL(5);
   };
 
-  const handleEditProductImageUploadFromDevice = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  const processEditProductImageFiles = async (files: File[]) => {
+    if (files.length === 0) return;
     setIsProcessingImages(true);
+    setImageUploadProgress({ done: 0, total: files.length });
     try {
-      const fileList = Array.from(files) as File[];
-      const uploadedList = await Promise.all(fileList.map((f) => uploadImageFile(f, 1440, 0.82)));
-      setEditImages((prev) => [...prev, ...uploadedList]);
+      const { results, failedCount } = await processImageBatch(
+        files,
+        (file) => uploadImageFile(file, 1440, 0.82),
+        {
+          concurrency: 3,
+          onProgress: (done, total) => setImageUploadProgress({ done, total })
+        }
+      );
+      if (results.length > 0) {
+        setEditImages((prev) => [...prev, ...results]);
+        addToast({
+          type: 'success',
+          title: results.length === 1 ? 'تم إضافة الصورة بنجاح' : `تم إضافة ${results.length} صور بنجاح`
+        });
+      }
+      if (failedCount > 0) {
+        addToast({
+          type: 'error',
+          title: 'تعذر معالجة بعض الصور',
+          description: `فشل رفع ${failedCount} صورة، يرجى المحاولة مرة أخرى.`
+        });
+      }
     } catch (err) {
-      console.error('Failed to process edit product image:', err);
+      console.error('Failed to process edit product images:', err);
     } finally {
       setIsProcessingImages(false);
-      e.target.value = '';
+      setImageUploadProgress(null);
     }
   };
 
   const removeEditImage = (indexToRemove: number) => {
     setEditImages((prev) => prev.filter((_, idx) => idx !== indexToRemove));
+  };
+
+  const moveEditImage = (fromIdx: number, toIdx: number) => {
+    setEditImages((prev) => moveItemInArray(prev, fromIdx, toIdx));
   };
 
   const handleUpdateEditColorSizeStock = (colorIdx: number, size: HoodieSize, val: number) => {
@@ -950,18 +1041,20 @@ export const AdminDashboard: React.FC = () => {
     });
   };
 
-  const handleLogoFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const processLogoImageFiles = async (files: File[]) => {
+    const file = files[0];
     if (!file) return;
     setIsProcessingImages(true);
+    setImageUploadProgress({ done: 0, total: 1 });
     try {
       const uploaded = await uploadImageFile(file, 800, 0.85);
       setBrandLogo(uploaded);
+      addToast({ type: 'success', title: 'تم تحديث صورة الشعار' });
     } catch (err) {
       console.error('Failed to compress logo:', err);
     } finally {
       setIsProcessingImages(false);
-      e.target.value = '';
+      setImageUploadProgress(null);
     }
   };
 
@@ -1422,68 +1515,89 @@ export const AdminDashboard: React.FC = () => {
                   </select>
                 </div>
 
-                {/* Local Device Image Upload */}
+                {/* Local Device Drag-and-Drop Multi-Image Upload */}
                 <div className="sm:col-span-2">
-                  <label className="block text-xs text-stone-300 font-bold mb-1.5">
-                    صور المنتج (رفع مباشر من جهازك بجودة عالية)
-                  </label>
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                    <input
-                      ref={productFileInputRef}
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      onChange={handleProductImageUploadFromDevice}
-                      className="hidden"
-                    />
-                    <button
-                      type="button"
-                      disabled={isProcessingImages}
-                      onClick={() => productFileInputRef.current?.click()}
-                      className="px-4 py-2.5 rounded-xl bg-stone-950 hover:bg-stone-800 disabled:opacity-50 border border-dashed border-amber-500/50 hover:border-amber-400 text-stone-200 text-xs font-bold flex items-center gap-2 transition-colors"
-                    >
-                      {isProcessingImages ? (
-                        <>
-                          <div className="w-4 h-4 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
-                          <span>جاري المعالجة بدقة FHD (1080p)...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Upload className="w-4 h-4 text-amber-400" />
-                          <span>اختر صوراً من جهازك (دقة Full HD)</span>
-                        </>
-                      )}
-                    </button>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <label className="block text-xs text-stone-300 font-bold">
+                      صور المنتج ({uploadedProductImages.length} صورة)
+                    </label>
                     <span className="text-[11px] text-stone-400">
-                      يتم ضغط الصور وحفظها بأعلى جودة Full HD (1080p) فائقة الوضوح
+                      تستطيع سحب وإفلات عدة صور معاً في نفس الوقت
                     </span>
                   </div>
 
-                  {/* Uploaded Images Preview Strip */}
-                  {uploadedProductImages.length > 0 && (
-                    <div className="flex items-center gap-3 mt-3 flex-wrap">
-                      {uploadedProductImages.map((img, idx) => (
-                        <div
-                          key={idx}
-                          className="relative w-20 h-24 rounded-xl overflow-hidden border border-stone-700 bg-stone-950 group"
-                        >
-                          <img
-                            src={img}
-                            alt={`صورة الهودي ${idx + 1}`}
-                            className="w-full h-full object-cover"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => removeUploadedProductImage(idx)}
-                            className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center opacity-90 hover:opacity-100 transition-opacity"
-                            title="حذف هذه الصورة"
+                  <ImageDropzone
+                    id="add-product-image-dropzone"
+                    inputId="add-product-image-input"
+                    inputRef={productFileInputRef}
+                    multiple={true}
+                    isProcessing={isProcessingImages}
+                    progress={imageUploadProgress}
+                    title="اسحب صور الهودي وأفلتها هنا دفعة واحدة"
+                    subtitle="أو اضغط لاختيار عدة صور من جهازك في نفس الوقت — تُحفظ بدقة Full HD"
+                    buttonLabel="اختر صوراً متعددة من جهازك"
+                    onFilesSelected={processAddProductImageFiles}
+                    onRejectedFiles={handleRejectedDroppedFiles}
+                  >
+                    {uploadedProductImages.length > 0 && (
+                      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 pt-2">
+                        {uploadedProductImages.map((img, idx) => (
+                          <div
+                            key={`${idx}-${img.slice(0, 24)}`}
+                            className="relative aspect-[3/4] rounded-xl overflow-hidden border border-stone-700 bg-stone-950 group"
                           >
-                            <X className="w-3 h-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                            <img
+                              src={img}
+                              alt={`صورة الهودي ${idx + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeUploadedProductImage(idx)}
+                              className="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600/95 hover:bg-rose-600 text-white flex items-center justify-center shadow transition-opacity"
+                              title="حذف هذه الصورة"
+                              aria-label={`حذف صورة الهودي ${idx + 1}`}
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+
+                            {uploadedProductImages.length > 1 && (
+                              <div className="absolute bottom-1 left-1 flex items-center gap-1">
+                                {idx > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => moveUploadedProductImage(idx, idx - 1)}
+                                    className="w-5 h-5 rounded-md bg-black/80 hover:bg-black text-stone-100 flex items-center justify-center border border-stone-700"
+                                    title="تقديم الصورة"
+                                    aria-label={`تقديم صورة الهودي ${idx + 1}`}
+                                  >
+                                    <ChevronRight className="w-3 h-3" />
+                                  </button>
+                                )}
+                                {idx < uploadedProductImages.length - 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => moveUploadedProductImage(idx, idx + 1)}
+                                    className="w-5 h-5 rounded-md bg-black/80 hover:bg-black text-stone-100 flex items-center justify-center border border-stone-700"
+                                    title="تأخير الصورة"
+                                    aria-label={`تأخير صورة الهودي ${idx + 1}`}
+                                  >
+                                    <ChevronLeft className="w-3 h-3" />
+                                  </button>
+                                )}
+                              </div>
+                            )}
+
+                            {idx === 0 && (
+                              <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/85 text-[9px] text-stone-100 font-bold border border-stone-700">
+                                الرئيسية
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </ImageDropzone>
                 </div>
 
                 <div className="sm:col-span-2">
@@ -2679,35 +2793,31 @@ export const AdminDashboard: React.FC = () => {
       {/* TAB CONTENT: CUSTOMER REVIEW IMAGES */}
       {activeTab === 'reviews' && (
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h3 className="text-sm font-bold text-stone-200">
-                لقطات آراء العملاء وتجارب الشراء ({reviewImages.length})
-              </h3>
-              <p className="text-xs text-stone-400 mt-0.5">
-                تظهر في الصفحة الرئيسية على شكل شريط صور دوار بدون نصوص
-              </p>
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-stone-200">
+                  لقطات آراء العملاء وتجارب الشراء ({reviewImages.length})
+                </h3>
+                <p className="text-xs text-stone-400 mt-0.5">
+                  اسحب وأفلت عدة لقطات أو صور للمنتج على الطبيعة معاً لرفعها دفعة واحدة
+                </p>
+              </div>
             </div>
-            {/* Device file upload for review screenshots */}
-            <div>
-              <input
-                ref={reviewFileInputRef}
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={handleReviewImageUploadFromDevice}
-                className="hidden"
-              />
-              <button
-                id="admin-upload-review-image-btn"
-                type="button"
-                onClick={() => reviewFileInputRef.current?.click()}
-                className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs flex items-center gap-2 transition-colors shadow-sm"
-              >
-                <Upload className="w-4 h-4" />
-                <span>رفع لقطات من جهازك</span>
-              </button>
-            </div>
+
+            <ImageDropzone
+              id="admin-reviews-image-dropzone"
+              inputId="admin-review-image-input"
+              inputRef={reviewFileInputRef}
+              multiple={true}
+              isProcessing={isProcessingImages}
+              progress={imageUploadProgress}
+              title="اسحب لقطات آراء العملاء وأفلتها هنا معاً"
+              subtitle="يمكنك تحديد أو سحب عدة صور معاً من جهازك لإضافتها مباشرة في المعرض"
+              buttonLabel="رفع لقطات متعددة من جهازك"
+              onFilesSelected={processReviewImageFiles}
+              onRejectedFiles={handleRejectedDroppedFiles}
+            />
           </div>
 
           {/* Grid of review images with delete button */}
@@ -3258,30 +3368,27 @@ export const AdminDashboard: React.FC = () => {
                 </div>
 
                 <div className="flex-1 space-y-2.5">
+                  <ImageDropzone
+                    id="admin-brand-logo-dropzone"
+                    inputId="admin-brand-logo-input"
+                    inputRef={logoFileInputRef}
+                    multiple={false}
+                    compact={true}
+                    isProcessing={isProcessingImages}
+                    progress={imageUploadProgress}
+                    title="اسحب صورة اللوجو وأفلتها هنا أو اضغط للرفع"
+                    subtitle="يدعم السحب والإفلات المباشر من جهازك"
+                    onFilesSelected={processLogoImageFiles}
+                    onRejectedFiles={handleRejectedDroppedFiles}
+                  />
                   <div className="flex flex-wrap items-center gap-2">
-                    <input
-                      ref={logoFileInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={handleLogoFileUpload}
-                      className="hidden"
-                    />
-                    <button
-                      id="admin-upload-brand-logo-btn"
-                      type="button"
-                      onClick={() => logoFileInputRef.current?.click()}
-                      className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm"
-                    >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>رفع لوجو من جهازك</span>
-                    </button>
                     <button
                       type="button"
                       onClick={() => setBrandLogo('/beyond-logo.jpg')}
-                      className="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-amber-500/30 text-amber-300 text-xs font-semibold flex items-center gap-1 transition-colors"
+                      className="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 text-stone-200 text-xs font-semibold flex items-center gap-1 transition-colors"
                       title="استعادة لوجو Yozora الأصلي"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                      <Sparkles className="w-3.5 h-3.5 text-stone-300" />
                       <span>لوجو Yozora الأصلي</span>
                     </button>
                     {brandLogo && (
@@ -4258,68 +4365,86 @@ export const AdminDashboard: React.FC = () => {
 
                 {/* Images Management */}
                 <div className="sm:col-span-2 p-3.5 bg-stone-950/60 border border-stone-800 rounded-xl space-y-3">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs text-amber-400 font-bold flex items-center gap-1.5">
-                      <ImageIcon className="w-4 h-4" />
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs text-stone-200 font-bold flex items-center gap-1.5">
+                      <ImageIcon className="w-4 h-4 text-stone-300" />
                       <span>صور الهودي ({editImages.length} صور):</span>
                     </label>
-                    <button
-                      type="button"
-                      disabled={isProcessingImages}
-                      onClick={() => editProductFileInputRef.current?.click()}
-                      className="px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 disabled:opacity-50 border border-dashed border-amber-500/50 hover:border-amber-400 text-amber-400 text-xs font-bold flex items-center gap-1.5 transition-colors"
-                    >
-                      {isProcessingImages ? (
-                        <>
-                          <div className="w-3.5 h-3.5 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
-                          <span>جاري الرفع...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Upload className="w-3.5 h-3.5" />
-                          <span>إضافة صور من جهازك</span>
-                        </>
-                      )}
-                    </button>
+                    <span className="text-[11px] text-stone-400">
+                      اسحب وأفلت صوراً جديدة معاً أو رتب الصور
+                    </span>
                   </div>
 
-                  <input
-                    ref={editProductFileInputRef}
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={handleEditProductImageUploadFromDevice}
-                    className="hidden"
-                  />
-
-                  {/* Thumbnails grid */}
-                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5 pt-1">
-                    {editImages.map((img, idx) => (
-                      <div
-                        key={idx}
-                        className="relative aspect-[3/4] rounded-xl overflow-hidden border border-stone-800 bg-stone-950 group shadow-sm"
-                      >
-                        <img
-                          src={img}
-                          alt={`صورة الهودي ${idx + 1}`}
-                          className="w-full h-full object-cover"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => removeEditImage(idx)}
-                          className="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600/90 hover:bg-rose-600 text-white flex items-center justify-center shadow transition-all opacity-90 hover:opacity-100"
-                          title="حذف الصورة"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                        {idx === 0 && (
-                          <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] text-amber-400 font-bold">
-                            الرئيسية
-                          </span>
-                        )}
+                  <ImageDropzone
+                    id="edit-product-image-dropzone"
+                    inputId="edit-product-image-input"
+                    inputRef={editProductFileInputRef}
+                    multiple={true}
+                    compact={true}
+                    isProcessing={isProcessingImages}
+                    progress={imageUploadProgress}
+                    title="اسحب وأفلت صوراً جديدة هنا لإضافتها معاً"
+                    subtitle="يمكنك سحب عدة صور في نفس الوقت أو الضغط لاختيارها من جهازك"
+                    onFilesSelected={processEditProductImageFiles}
+                    onRejectedFiles={handleRejectedDroppedFiles}
+                  >
+                    {editImages.length > 0 && (
+                      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5 pt-2">
+                        {editImages.map((img, idx) => (
+                          <div
+                            key={`${idx}-${img.slice(0, 24)}`}
+                            className="relative aspect-[3/4] rounded-xl overflow-hidden border border-stone-800 bg-stone-950 group shadow-sm"
+                          >
+                            <img
+                              src={img}
+                              alt={`صورة الهودي ${idx + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeEditImage(idx)}
+                              className="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600/90 hover:bg-rose-600 text-white flex items-center justify-center shadow transition-all opacity-90 hover:opacity-100"
+                              title="حذف الصورة"
+                              aria-label={`حذف صورة الهودي ${idx + 1}`}
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                            {editImages.length > 1 && (
+                              <div className="absolute bottom-1 left-1 flex items-center gap-1">
+                                {idx > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => moveEditImage(idx, idx - 1)}
+                                    className="w-5 h-5 rounded-md bg-black/80 hover:bg-black text-stone-100 flex items-center justify-center border border-stone-700"
+                                    title="تقديم الصورة"
+                                    aria-label={`تقديم صورة الهودي ${idx + 1}`}
+                                  >
+                                    <ChevronRight className="w-3 h-3" />
+                                  </button>
+                                )}
+                                {idx < editImages.length - 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => moveEditImage(idx, idx + 1)}
+                                    className="w-5 h-5 rounded-md bg-black/80 hover:bg-black text-stone-100 flex items-center justify-center border border-stone-700"
+                                    title="تأخير الصورة"
+                                    aria-label={`تأخير صورة الهودي ${idx + 1}`}
+                                  >
+                                    <ChevronLeft className="w-3 h-3" />
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                            {idx === 0 && (
+                              <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/85 text-[9px] text-stone-100 font-bold border border-stone-700">
+                                الرئيسية
+                              </span>
+                            )}
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
+                    )}
+                  </ImageDropzone>
                 </div>
               </div>
 

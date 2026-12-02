@@ -501,5 +501,56 @@ test('buildCheckoutWhatsAppMessage includes selected fit and resolveOrderItemDet
   assert.equal(resolvedFallbackFit.fit, 'ريجيولار فيت (Regular)');
 });
 
+test('filterImageFiles, dataTransferHasFiles, moveItemInArray, and processImageBatch handle multi-image uploads cleanly', async () => {
+  const {
+    filterImageFiles,
+    dataTransferHasFiles,
+    moveItemInArray,
+    processImageBatch
+  } = await import('./imageFiles');
+
+  const fakeImg1 = { name: 'front.jpg', type: 'image/jpeg' } as unknown as File;
+  const fakeImg2 = { name: 'back.webp', type: '' } as unknown as File; // fallback by extension when MIME is empty
+  const fakePdf = { name: 'invoice.pdf', type: 'application/pdf' } as unknown as File;
+
+  const filtered = filterImageFiles([fakeImg1, fakePdf, fakeImg2]);
+  assert.equal(filtered.validFiles.length, 2);
+  assert.equal(filtered.rejectedCount, 1);
+  assert.deepEqual(
+    filtered.validFiles.map((f) => f.name),
+    ['front.jpg', 'back.webp']
+  );
+
+  assert.equal(dataTransferHasFiles({ types: ['Files'] }), true);
+  assert.equal(dataTransferHasFiles({ types: ['text/plain'] }), false);
+  assert.equal(dataTransferHasFiles(null), false);
+
+  const original = ['img1', 'img2', 'img3'];
+  const reordered = moveItemInArray(original, 2, 0);
+  assert.deepEqual(reordered, ['img3', 'img1', 'img2']);
+  assert.deepEqual(original, ['img1', 'img2', 'img3']); // immutable
+
+  const progressUpdates: Array<[number, number]> = [];
+  const batchResult = await processImageBatch(
+    [fakeImg1, fakePdf, fakeImg2],
+    async (file) => {
+      if (file.name.endsWith('.pdf')) {
+        throw new Error('bad file');
+      }
+      return `uploaded:${file.name}`;
+    },
+    {
+      concurrency: 2,
+      onProgress: (done, total) => progressUpdates.push([done, total])
+    }
+  );
+
+  assert.deepEqual(batchResult.results, ['uploaded:front.jpg', 'uploaded:back.webp']);
+  assert.equal(batchResult.failedCount, 1);
+  assert.equal(progressUpdates.length, 3);
+  assert.deepEqual(progressUpdates[2], [3, 3]);
+});
+
+
 
 
